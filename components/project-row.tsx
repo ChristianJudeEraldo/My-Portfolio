@@ -74,7 +74,7 @@ export function ProjectRow({ project }: ProjectRowProps) {
   }, [isLightboxOpen, images.length]);
 
   return (
-    <article className="card-textured relative group rounded-2xl sm:rounded-3xl border border-black/8 dark:border-white/10 p-4 sm:p-6 md:p-7 shadow-xs hover:shadow-md transition-all duration-300 hover:border-black/15 dark:hover:border-white/20">
+    <article className="card-textured relative group rounded-2xl sm:rounded-3xl border border-black/12 dark:border-white/10 p-4 sm:p-6 md:p-7 dark:shadow-xs hover:shadow-md transition-all duration-300 hover:border-black/20 dark:hover:border-white/20">
       <div className="flex flex-col lg:flex-row gap-4 sm:gap-6 lg:gap-8 items-start justify-between">
         
         {/* Left / Main Details & Telemetry */}
@@ -112,7 +112,7 @@ export function ProjectRow({ project }: ProjectRowProps) {
             {keyTech.map((tech, idx) => (
               <span
                 key={idx}
-                className={`text-[11px] font-mono px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md bg-black/4 dark:bg-white/6 border border-black/4 dark:border-white/8 text-(--ink-secondary) ${
+                className={`text-[11px] font-mono px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md bg-black/[0.045] dark:bg-white/6 border border-black/10 dark:border-white/8 text-(--ink-secondary) ${
                   idx >= 3 ? "hidden sm:inline-block" : ""
                 }`}
               >
@@ -156,7 +156,7 @@ export function ProjectRow({ project }: ProjectRowProps) {
               setIsLightboxOpen(true);
             }}
             aria-label={`Open full uncropped screenshots for ${project.title}`}
-            className="w-full text-left block relative aspect-video sm:aspect-16/10 rounded-xl sm:rounded-2xl overflow-hidden border border-black/8 dark:border-white/12 bg-black/4 dark:bg-black/40 group/img shadow-sm cursor-zoom-in"
+            className="w-full text-left block relative aspect-video sm:aspect-16/10 rounded-xl sm:rounded-2xl overflow-hidden border border-black/12 dark:border-white/12 bg-black/4 dark:bg-black/40 group/img shadow-sm cursor-zoom-in"
           >
             <Image
               src={previewImage}

@@ -88,7 +88,7 @@ export function ProjectsSection() {
           return (
             <article
               key={project.slug}
-              className={`deck-card ${slotClass} card-textured rounded-2xl border border-black/8 dark:border-white/10 p-5 select-none transition-all`}
+              className={`deck-card ${slotClass} card-textured rounded-2xl border border-black/12 dark:border-white/10 p-5 select-none transition-all`}
               role="button"
               tabIndex={0}
               aria-label={`Show ${project.title}`}
@@ -107,7 +107,7 @@ export function ProjectsSection() {
 
               {/* App / Project Icon, Title & Metadata */}
               <div className="mt-3.5 flex items-center gap-3.5">
-                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-black/8 dark:border-white/12 bg-white dark:bg-[#1c1c1e] shadow-xs p-1">
+                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-black/12 dark:border-white/12 bg-white dark:bg-[#1c1c1e] shadow-xs p-1">
                   <Image
                     src={project.thumbnail}
                     alt={`${project.title} icon`}
@@ -170,7 +170,7 @@ export function ProjectsSection() {
           type="button"
           onClick={handlePrev}
           aria-label="Previous project"
-          className="w-7 h-7 rounded-full border border-black/8 dark:border-white/10 bg-black/4 dark:bg-white/6 hover:bg-black/8 dark:hover:bg-white/12 text-(--ink-secondary) hover:text-(--ink) flex items-center justify-center transition-all cursor-pointer"
+          className="w-7 h-7 rounded-full border border-black/14 dark:border-white/10 bg-white dark:bg-white/6 hover:bg-[#f2f3f7] dark:hover:bg-white/12 text-(--ink-secondary) hover:text-(--ink) flex items-center justify-center shadow-xs dark:shadow-none transition-all cursor-pointer"
         >
           <ChevronLeft size={14} />
         </button>
@@ -185,7 +185,7 @@ export function ProjectsSection() {
               className={`h-1.5 rounded-full transition-all cursor-pointer ${
                 idx === centerIndex
                   ? "w-6 bg-(--ink)"
-                  : "w-1.5 bg-black/20 dark:bg-white/20 hover:bg-black/40 dark:hover:bg-white/40"
+                  : "w-1.5 bg-black/25 dark:bg-white/20 hover:bg-black/45 dark:hover:bg-white/40"
               }`}
             />
           ))}
@@ -195,7 +195,7 @@ export function ProjectsSection() {
           type="button"
           onClick={handleNext}
           aria-label="Next project"
-          className="w-7 h-7 rounded-full border border-black/8 dark:border-white/10 bg-black/4 dark:bg-white/6 hover:bg-black/8 dark:hover:bg-white/12 text-(--ink-secondary) hover:text-(--ink) flex items-center justify-center transition-all cursor-pointer"
+          className="w-7 h-7 rounded-full border border-black/14 dark:border-white/10 bg-white dark:bg-white/6 hover:bg-[#f2f3f7] dark:hover:bg-white/12 text-(--ink-secondary) hover:text-(--ink) flex items-center justify-center shadow-xs dark:shadow-none transition-all cursor-pointer"
         >
           <ChevronRight size={14} />
         </button>

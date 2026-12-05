@@ -23,7 +23,7 @@ export default function ProjectsPage() {
       <div className="flex items-center justify-between">
         <Link
           href="/#projects"
-          className="inline-flex items-center gap-2 text-[13px] font-medium text-(--ink-secondary) hover:text-(--ink) transition-colors px-3 py-1.5 rounded-full bg-black/4 dark:bg-white/6 border border-black/4 dark:border-white/8 cursor-pointer"
+          className="inline-flex items-center gap-2 text-[13px] font-medium text-(--ink-secondary) hover:text-(--ink) transition-colors px-3 py-1.5 rounded-full bg-white dark:bg-white/6 border border-black/12 dark:border-white/8 shadow-[0_1px_2px_rgba(15,23,42,0.06)] dark:shadow-none hover:border-black/20 cursor-pointer"
         >
           <ArrowLeft size={14} />
           <span>Back to Home</span>

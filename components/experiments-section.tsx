@@ -186,9 +186,9 @@ function ExperimentCard({ experiment }: { experiment: Experiment }) {
 
   return (
     <>
-      <article className="card-textured rounded-2xl border border-black/8 dark:border-white/10 overflow-hidden shadow-sm">
+      <article className="card-textured rounded-2xl border border-black/12 dark:border-white/10 overflow-hidden dark:shadow-sm">
         {/* Top Telemetry Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-black/6 dark:border-white/8">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-black/10 dark:border-white/8">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="font-mono text-[10.5px] uppercase tracking-wider text-(--ink-tertiary) shrink-0">
               {experiment.indexLabel}
@@ -248,7 +248,7 @@ function ExperimentCard({ experiment }: { experiment: Experiment }) {
               />
               <span
                 aria-hidden="true"
-                className="absolute inset-0 bg-linear-to-trom-black/55 via-black/20 to-black/10 transition-opacity duration-300 group-hover:opacity-90"
+                className="absolute inset-0 bg-linear-to-t from-black/55 via-black/20 to-black/10 transition-opacity duration-300 group-hover:opacity-90"
               />
               <span className="relative z-10 flex flex-col items-center gap-2.5">
                 <span className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/18 backdrop-blur-xl border border-white/28 text-white shadow-xl flex items-center justify-center transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 group-active:scale-95">
@@ -264,7 +264,7 @@ function ExperimentCard({ experiment }: { experiment: Experiment }) {
         </div>
 
         {/* Workflow Metadata, Stack Pills & Theater Action */}
-        <div className="p-4 sm:p-5 space-y-3.5 border-t border-black/6 dark:border-white/8">
+        <div className="p-4 sm:p-5 space-y-3.5 border-t border-black/10 dark:border-white/8">
           <p className="text-[13.5px] leading-relaxed text-(--ink-secondary) text-pretty">
             {experiment.summary}
           </p>
@@ -290,7 +290,7 @@ function ExperimentCard({ experiment }: { experiment: Experiment }) {
           </div>
 
           {/* Collapsible Scene Breakdown */}
-          <details className="group border-t border-black/6 dark:border-white/8 pt-3">
+          <details className="group border-t border-black/10 dark:border-white/8 pt-3">
             <summary className="flex items-center justify-between gap-2 text-[12px] font-medium text-(--ink-secondary) hover:text-(--ink) transition-colors cursor-pointer list-none [&::-webkit-details-marker]:hidden select-none min-h-9 py-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--apple-blue)">
               <span>
                 Scene Breakdown ({experiment.scenes.length} scenes · {experiment.specs.bpm} BPM)
@@ -302,7 +302,7 @@ function ExperimentCard({ experiment }: { experiment: Experiment }) {
               />
             </summary>
 
-            <ol className="mt-2.5 divide-y divide-black/6 dark:divide-white/8 border-t border-black/6 dark:border-white/8">
+            <ol className="mt-2.5 divide-y divide-black/10 dark:divide-white/8 border-t border-black/10 dark:border-white/8">
               {experiment.scenes.map((scene) => (
                 <li
                   key={scene.index}

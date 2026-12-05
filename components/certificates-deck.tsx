@@ -68,7 +68,7 @@ export function CertificatesDeck() {
         <div 
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          className="card-textured relative w-full rounded-2xl border border-black/8 dark:border-white/10 p-5 sm:p-8 shadow-sm transition-all duration-300"
+          className="card-textured relative w-full rounded-2xl border border-black/12 dark:border-white/10 p-5 sm:p-8 dark:shadow-sm transition-all duration-300"
         >
           {/* Subtle Watermark (hidden on mobile for cleanliness) */}
           <div className="hidden sm:block absolute top-0 right-0 p-6 pointer-events-none opacity-5 dark:opacity-10 text-(--ink)">
@@ -89,7 +89,7 @@ export function CertificatesDeck() {
                   type="button"
                   onClick={handlePrev}
                   aria-label="Previous certificate"
-                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-black/8 dark:border-white/10 bg-black/4 dark:bg-white/6 hover:bg-black/8 dark:hover:bg-white/12 text-(--ink) flex items-center justify-center transition-all cursor-pointer"
+                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-black/12 dark:border-white/10 bg-[#f3f4f7] dark:bg-white/6 hover:bg-[#e6e8ee] dark:hover:bg-white/12 text-(--ink) flex items-center justify-center transition-all cursor-pointer"
                 >
                   <ChevronLeft size={15} strokeWidth={2} />
                 </button>
@@ -100,7 +100,7 @@ export function CertificatesDeck() {
                   type="button"
                   onClick={handleNext}
                   aria-label="Next certificate"
-                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-black/8 dark:border-white/10 bg-black/4 dark:bg-white/6 hover:bg-black/8 dark:hover:bg-white/12 text-(--ink) flex items-center justify-center transition-all cursor-pointer"
+                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-black/12 dark:border-white/10 bg-[#f3f4f7] dark:bg-white/6 hover:bg-[#e6e8ee] dark:hover:bg-white/12 text-(--ink) flex items-center justify-center transition-all cursor-pointer"
                 >
                   <ChevronRight size={15} strokeWidth={2} />
                 </button>
@@ -118,7 +118,7 @@ export function CertificatesDeck() {
             </div>
 
             {/* Bottom Meta & Verify Action */}
-            <div className="pt-3.5 sm:pt-4 border-t border-black/6 dark:border-white/8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="pt-3.5 sm:pt-4 border-t border-black/10 dark:border-white/8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-(--ink-secondary)">
                 <div className="flex items-center gap-1.5">
                   <Calendar size={13} className="text-(--ink-tertiary)" />
@@ -166,7 +166,7 @@ export function CertificatesDeck() {
               className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
                 index === activeIndex
                   ? "w-7 bg-(--ink)"
-                  : "w-1.5 bg-black/20 dark:bg-white/20 hover:bg-black/40 dark:hover:bg-white/40"
+                  : "w-1.5 bg-black/25 dark:bg-white/20 hover:bg-black/45 dark:hover:bg-white/40"
               }`}
             />
           ))}

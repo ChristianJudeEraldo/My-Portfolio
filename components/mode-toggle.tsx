@@ -21,7 +21,7 @@ export function ModeToggle({ variant = "switch" }: ModeToggleProps) {
     if (variant === "square") {
       return (
         <div
-          className="h-8 w-8 shrink-0 rounded-[10px] border border-black/8 dark:border-white/8 bg-black/3 dark:bg-[#1c1c1c]"
+          className="h-8 w-8 shrink-0 rounded-[10px] border border-black/12 dark:border-white/8 bg-[#f3f4f7] dark:bg-[#1c1c1c]"
           aria-hidden="true"
         />
       )
@@ -116,7 +116,7 @@ export function ModeToggle({ variant = "switch" }: ModeToggleProps) {
         data-theme-toggle
         aria-pressed={isDark}
         onClick={toggleTheme}
-        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-black/8 dark:border-white/8 bg-black/3 dark:bg-[#1c1c1c] hover:bg-black/6 dark:hover:bg-[#252525] text-(--ink-secondary) dark:text-[#a1a1aa] hover:text-(--ink) dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--apple-blue)"
+        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-black/12 dark:border-white/8 bg-[#f3f4f7] dark:bg-[#1c1c1c] hover:bg-[#e8eaef] dark:hover:bg-[#252525] text-(--ink-secondary) dark:text-[#a1a1aa] hover:text-(--ink) dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--apple-blue)"
         aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
         title={isDark ? "Switch to light theme" : "Switch to dark theme"}
       >

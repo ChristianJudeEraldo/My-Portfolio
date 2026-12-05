@@ -74,7 +74,7 @@ export function ProjectDetailContent({ project, showBackLink }: ProjectDetailCon
             {project.features.slice(0, 4).map((feature, idx) => (
               <li
                 key={idx}
-                className="card-textured relative flex items-start gap-2.5 text-[14px] sm:text-[15px] leading-relaxed text-(--ink-secondary) p-2.5 rounded-xl border border-black/4 dark:border-white/6"
+                className="card-textured relative flex items-start gap-2.5 text-[14px] sm:text-[15px] leading-relaxed text-(--ink-secondary) p-2.5 rounded-xl border border-black/10 dark:border-white/6"
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-(--apple-blue) mt-2 shrink-0" />
                 <span>{feature}</span>
@@ -108,7 +108,7 @@ export function ProjectDetailContent({ project, showBackLink }: ProjectDetailCon
       )}
 
       {/* ─── Built With / Tech Stack Grid ─── */}
-      <section className="space-y-3 pt-2 border-t border-black/6 dark:border-white/8">
+      <section className="space-y-3 pt-2 border-t border-black/10 dark:border-white/8">
         <h2 className="text-[13px] font-semibold uppercase tracking-wider text-(--ink) flex items-center gap-2 pt-2">
           <Layers size={15} className="text-(--apple-blue)" />
           <span>Built With</span>
@@ -118,7 +118,7 @@ export function ProjectDetailContent({ project, showBackLink }: ProjectDetailCon
           {project.techStack.map((category, idx) => (
             <div
               key={idx}
-              className="card-textured relative p-3.5 rounded-xl border border-black/6 dark:border-white/8 space-y-2"
+              className="card-textured relative p-3.5 rounded-xl border border-black/12 dark:border-white/8 space-y-2"
             >
               <p className="text-[11px] font-semibold uppercase tracking-wider text-(--ink-tertiary)">
                 {category.category}
@@ -127,7 +127,7 @@ export function ProjectDetailContent({ project, showBackLink }: ProjectDetailCon
                 {category.items.map((item, itemIdx) => (
                   <span
                     key={itemIdx}
-                    className="px-2.5 py-0.5 rounded-full bg-black/4 dark:bg-white/6 text-[11px] font-medium text-(--ink)"
+                    className="px-2.5 py-0.5 rounded-full bg-black/[0.055] dark:bg-white/6 text-[11px] font-medium text-(--ink)"
                   >
                     {item}
                   </span>

@@ -116,7 +116,7 @@ export default function Home() {
           </div>
 
           {/* Apple Squircle Profile Image Container */}
-          <div className="w-20 h-20 sm:w-28 sm:h-28 md:w-36 md:h-36 shrink-0 rounded-2xl md:rounded-[28px] border border-black/8 dark:border-white/12 overflow-hidden relative transition-all duration-300 shadow-xs sm:shadow-md p-1 bg-white/80 dark:bg-white/8 self-start">
+          <div className="w-20 h-20 sm:w-28 sm:h-28 md:w-36 md:h-36 shrink-0 rounded-2xl md:rounded-[28px] border border-black/14 dark:border-white/12 overflow-hidden relative transition-all duration-300 shadow-xs sm:shadow-md p-1 bg-white dark:bg-white/8 self-start">
             <div className="relative w-full h-full rounded-[14px] md:rounded-[20px] overflow-hidden">
               <Image 
                 src="/newprofile1.jpg" 
@@ -167,10 +167,10 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="pt-4 border-t border-black/6 dark:border-white/8 space-y-3">
+            <div className="pt-4 border-t border-black/10 dark:border-white/8 space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 text-(--ink)">
-                  <div className="text-(--ink-tertiary)">
+                  <div className="text-(--ink-secondary)">
                     <Code size={16} strokeWidth={2} />
                   </div>
                   <p className="text-[14px] font-medium text-(--ink)">Python Programming</p>
@@ -184,7 +184,7 @@ export default function Home() {
 
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 text-(--ink)">
-                  <div className="text-(--ink-tertiary)">
+                  <div className="text-(--ink-secondary)">
                     <Database size={16} strokeWidth={2} />
                   </div>
                   <p className="text-[14px] font-medium text-(--ink)">Database Management</p>
@@ -214,12 +214,12 @@ export default function Home() {
                   <span className="text-(--ink-secondary)"> — Next.js, React, TypeScript & relational databases</span>
                 </div>
                 
-                <div className="pt-2 border-t border-black/6 dark:border-white/8">
+                <div className="pt-2 border-t border-black/10 dark:border-white/8">
                   <span className="font-semibold text-(--ink)">Applied AI / ML</span>
                   <span className="text-(--ink-secondary)"> — Computer vision (CNN) & LLM data pipelines</span>
                 </div>
 
-                <div className="pt-2 border-t border-black/6 dark:border-white/8">
+                <div className="pt-2 border-t border-black/10 dark:border-white/8">
                   <span className="font-semibold text-(--ink)">Experience</span>
                   <span className="text-(--ink-secondary)"> — 3+ years building academic research & production web apps</span>
                 </div>
@@ -271,10 +271,10 @@ export default function Home() {
           
           {/* Left Column: Direct Contact & Channels (Apple Settings Grouped List) */}
           <div className="space-y-4">
-            <div className="card-textured relative rounded-2xl overflow-hidden border border-black/6 dark:border-white/8 divide-y divide-black/6 dark:divide-white/8 text-[13px]">
+            <div className="card-textured relative rounded-2xl overflow-hidden border border-black/12 dark:border-white/8 divide-y divide-black/10 dark:divide-white/8 text-[13px]">
               <a
                 href="mailto:cjeraldo@outlook.ph"
-                className="group flex items-center justify-between gap-3 p-3.5 transition-colors hover:bg-black/2 dark:hover:bg-white/3"
+                className="group flex items-center justify-between gap-3 p-3.5 transition-colors hover:bg-black/[0.035] dark:hover:bg-white/3"
               >
                 <div className="flex items-center gap-3 text-(--ink)">
                   <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-(--apple-blue)/10 text-(--apple-blue)">
@@ -292,7 +292,7 @@ export default function Home() {
                 href="https://www.linkedin.com/in/christian-jude-eraldo-012718251/"
                 target="_blank"
                 rel="noreferrer"
-                className="group flex items-center justify-between gap-3 p-3.5 transition-colors hover:bg-black/2 dark:hover:bg-white/3"
+                className="group flex items-center justify-between gap-3 p-3.5 transition-colors hover:bg-black/[0.035] dark:hover:bg-white/3"
               >
                 <div className="flex items-center gap-3 text-(--ink)">
                   <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-(--apple-blue)/10 text-(--apple-blue)">
@@ -310,7 +310,7 @@ export default function Home() {
                 href="https://github.com/ChristianJudeEraldo"
                 target="_blank"
                 rel="noreferrer"
-                className="group flex items-center justify-between gap-3 p-3.5 transition-colors hover:bg-black/2 dark:hover:bg-white/3"
+                className="group flex items-center justify-between gap-3 p-3.5 transition-colors hover:bg-black/[0.035] dark:hover:bg-white/3"
               >
                 <div className="flex items-center gap-3 text-(--ink)">
                   <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-(--apple-blue)/10 text-(--apple-blue)">
@@ -353,7 +353,7 @@ export default function Home() {
                 required
                 type="text"
                 placeholder="Your Name"
-                className="w-full rounded-xl border border-black/8 dark:border-white/12 bg-black/2 dark:bg-white/5 px-3.5 py-2.5 text-base sm:text-[14px] text-(--ink) placeholder:text-(--ink-tertiary) outline-none focus:bg-white dark:focus:bg-[#1c1c1e] focus:border-(--apple-blue) focus:ring-3 focus:ring-(--apple-blue)/15 transition-all"
+                className="w-full rounded-xl border border-black/14 dark:border-white/12 bg-[#f4f5f8] dark:bg-white/5 px-3.5 py-2.5 text-base sm:text-[14px] text-(--ink) placeholder:text-(--ink-tertiary) outline-none focus:bg-white dark:focus:bg-[#1c1c1e] focus:border-(--apple-blue) focus:ring-3 focus:ring-(--apple-blue)/15 transition-all"
               />
             </div>
 
@@ -373,10 +373,10 @@ export default function Home() {
                   if (emailError) setEmailError(validateEmail(e.target.value));
                 }}
                 onBlur={(e) => setEmailError(validateEmail(e.target.value))}
-                className={`w-full rounded-xl border px-3.5 py-2.5 text-base sm:text-[14px] text-(--ink) placeholder:text-(--ink-tertiary) outline-none focus:bg-white dark:focus:bg-[#1c1c1e] focus:ring-3 transition-all bg-black/2 dark:bg-white/5 ${
+                className={`w-full rounded-xl border px-3.5 py-2.5 text-base sm:text-[14px] text-(--ink) placeholder:text-(--ink-tertiary) outline-none focus:bg-white dark:focus:bg-[#1c1c1e] focus:ring-3 transition-all bg-[#f4f5f8] dark:bg-white/5 ${
                   emailError
                     ? "border-red-400 dark:border-red-500 focus:border-red-500 focus:ring-red-500/15"
-                    : "border-black/8 dark:border-white/12 focus:border-(--apple-blue) focus:ring-(--apple-blue)/15"
+                    : "border-black/14 dark:border-white/12 focus:border-(--apple-blue) focus:ring-(--apple-blue)/15"
                 }`}
               />
               {emailError && (
@@ -397,7 +397,7 @@ export default function Home() {
                 required
                 rows={3}
                 placeholder="Tell me briefly about your project or opportunity."
-                className="w-full resize-none rounded-xl border border-black/8 dark:border-white/12 bg-black/2 dark:bg-white/5 px-3.5 py-2.5 text-base sm:text-[14px] leading-relaxed text-(--ink) placeholder:text-(--ink-tertiary) outline-none focus:bg-white dark:focus:bg-[#1c1c1e] focus:border-(--apple-blue) focus:ring-3 focus:ring-(--apple-blue)/15 transition-all"
+                className="w-full resize-none rounded-xl border border-black/14 dark:border-white/12 bg-[#f4f5f8] dark:bg-white/5 px-3.5 py-2.5 text-base sm:text-[14px] leading-relaxed text-(--ink) placeholder:text-(--ink-tertiary) outline-none focus:bg-white dark:focus:bg-[#1c1c1e] focus:border-(--apple-blue) focus:ring-3 focus:ring-(--apple-blue)/15 transition-all"
               />
             </div>
 
@@ -415,7 +415,7 @@ export default function Home() {
       </section>
 
       {/* ─── FOOTER ─── */}
-      <footer className="pt-8 border-t border-black/6 dark:border-white/8 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+      <footer className="pt-8 border-t border-black/10 dark:border-white/8 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
         <p className="text-[12px] text-(--ink-secondary)">
           &copy; {new Date().getFullYear()} Christian Jude Eraldo &middot; Built with Next.js & React 19
         </p>

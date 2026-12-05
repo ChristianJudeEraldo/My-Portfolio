@@ -150,7 +150,7 @@ function LinkedInIcon({ className = "w-3.5 h-3.5" }: { className?: string }) {
 }
 
 const SQUARE_ICON_BTN_CLASS =
-  "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-black/8 dark:border-white/[0.08] bg-black/[0.03] dark:bg-[#1c1c1c] hover:bg-black/[0.06] dark:hover:bg-[#252525] text-(--ink-secondary) dark:text-[#a1a1aa] hover:text-(--ink) dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--apple-blue)"
+  "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-black/12 dark:border-white/[0.08] bg-[#f3f4f7] dark:bg-[#1c1c1c] hover:bg-[#e8eaef] dark:hover:bg-[#252525] text-(--ink-secondary) dark:text-[#a1a1aa] hover:text-(--ink) dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--apple-blue)"
 
 interface SidebarContentProps {
   collapsed: boolean
@@ -189,8 +189,8 @@ function SidebarContent({
           collapsed ? "justify-center w-10 h-10 mx-auto" : "justify-between gap-2.5 px-2.5 py-2"
         } ${
           isActive
-            ? "bg-black/6 dark:bg-white/8 text-(--ink) dark:text-white font-semibold"
-            : "text-(--ink-secondary) dark:text-[#c7c7cc] hover:text-(--ink) dark:hover:text-white hover:bg-black/4 dark:hover:bg-white/5 font-medium"
+            ? "bg-black/[0.08] ring-1 ring-inset ring-black/12 dark:ring-0 dark:bg-white/8 text-(--ink) dark:text-white font-semibold"
+            : "text-(--ink-secondary) dark:text-[#c7c7cc] hover:text-(--ink) dark:hover:text-white hover:bg-black/[0.05] dark:hover:bg-white/5 font-medium"
         }`}
       >
         <span className="flex items-center gap-3 min-w-0">
@@ -201,7 +201,7 @@ function SidebarContent({
             className={`shrink-0 transition-colors ${
               isActive
                 ? "text-(--ink) dark:text-white"
-                : "text-(--ink-tertiary) dark:text-[#7c7c80] group-hover:text-(--ink) dark:group-hover:text-white"
+                : "text-(--ink-secondary) dark:text-[#7c7c80] group-hover:text-(--ink) dark:group-hover:text-white"
             }`}
           />
           {!collapsed && <span className="text-[13.5px] truncate">{item.name}</span>}
@@ -269,7 +269,7 @@ function SidebarContent({
           onClick={(e) => onNavigateSection(e, "contact")}
           title={collapsed ? "Contact" : undefined}
           aria-label={collapsed ? "Contact" : undefined}
-          className={`flex items-center rounded-full border border-black/10 dark:border-white/9 bg-black/3 dark:bg-[#1c1c1c] hover:bg-black/6 dark:hover:bg-[#242424] text-(--ink) dark:text-white text-[13.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--apple-blue) ${
+          className={`flex items-center rounded-full border border-black/14 dark:border-white/9 bg-[#f3f4f7] dark:bg-[#1c1c1c] hover:bg-[#e8eaef] dark:hover:bg-[#242424] shadow-[0_1px_2px_rgba(15,23,42,0.05)] dark:shadow-none text-(--ink) dark:text-white text-[13.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--apple-blue) ${
             collapsed ? "justify-center w-10 h-10 mx-auto" : "justify-start gap-3 w-full px-4 py-2.5"
           }`}
         >
@@ -295,7 +295,7 @@ function SidebarContent({
 
           {collapsed ? (
             <div
-              className="my-2.5 mx-auto w-5 border-t border-black/8 dark:border-white/8"
+              className="my-2.5 mx-auto w-5 border-t border-black/12 dark:border-white/8"
               aria-hidden="true"
             />
           ) : (
@@ -313,7 +313,7 @@ function SidebarContent({
       {/* ─── Pinned Bottom Footer ─── */}
       <div className="shrink-0">
         <div
-          className={`border-t border-black/6 dark:border-white/[0.07] pt-3 ${
+          className={`border-t border-black/10 dark:border-white/[0.07] pt-3 ${
             collapsed
               ? "flex flex-col items-center gap-1.5"
               : "flex items-center justify-between gap-2"
@@ -461,7 +461,7 @@ export function SiteHeader() {
   return (
     <>
       {/* Mobile Top Bar */}
-      <header className="lg:hidden sticky top-0 z-40 flex h-14 items-center justify-between border-b border-black/6 dark:border-white/8 bg-(--surface-translucent) px-3 sm:px-4 backdrop-blur-2xl">
+      <header className="lg:hidden sticky top-0 z-40 flex h-14 items-center justify-between border-b border-black/12 dark:border-white/8 bg-(--surface-translucent) px-3 sm:px-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-none backdrop-blur-2xl">
         <Link
           href="/"
           onClick={scrollToTop}
@@ -509,7 +509,7 @@ export function SiteHeader() {
             role="dialog"
             aria-modal="true"
             aria-label="Navigation drawer"
-            className="sidebar-textured relative z-10 flex h-full w-[min(19rem,calc(100vw-1.5rem))] flex-col justify-between rounded-[22px] border border-black/8 dark:border-white/8 p-4 shadow-xl"
+            className="sidebar-textured relative z-10 flex h-full w-[min(19rem,calc(100vw-1.5rem))] flex-col justify-between rounded-[22px] border border-black/14 dark:border-white/8 p-4 shadow-xl"
           >
             <SidebarContent
               collapsed={false}
@@ -535,7 +535,7 @@ export function SiteHeader() {
       {/* Desktop Floating Card Sidebar */}
       <aside
         aria-label="Sidebar"
-        className={`sidebar-textured hidden lg:flex fixed top-3 bottom-3 left-3 z-30 flex-col justify-between rounded-[22px] border border-black/8 dark:border-white/8 shadow-sm transition-[width,padding] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`sidebar-textured hidden lg:flex fixed top-3 bottom-3 left-3 z-30 flex-col justify-between rounded-[22px] border border-black/14 dark:border-white/8 transition-[width,padding] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           isCollapsed ? "w-16 py-4 px-2.5 items-center" : "w-64 p-4"
         }`}
       >

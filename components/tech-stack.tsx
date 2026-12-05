@@ -352,7 +352,7 @@ function FeatureCard({ tech }: { tech: TechItem }) {
     <article
       onMouseMove={trackSpotlight}
       style={brandStyle(tech.id)}
-      className="group relative flex h-full items-center gap-3 overflow-hidden rounded-xl border border-(--border) bg-(--fill) p-3 transition-colors sm:block sm:p-4 duration-200 hover:bg-(--fill-hover) hover:border-black/15 dark:hover:border-zinc-700"
+      className="group relative flex h-full items-center gap-3 overflow-hidden rounded-xl border border-black/12 dark:border-(--border) bg-white dark:bg-(--fill) shadow-[0_1px_2px_rgba(15,23,42,0.06),0_4px_12px_-4px_rgba(15,23,42,0.07)] dark:shadow-none p-3 transition-colors sm:block sm:p-4 duration-200 hover:bg-[#fafafc] dark:hover:bg-(--fill-hover) hover:border-black/22 dark:hover:border-zinc-700"
     >
       {/* Cursor-following brand spotlight */}
       <div
@@ -364,7 +364,7 @@ function FeatureCard({ tech }: { tech: TechItem }) {
         }}
       />
 
-      <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-(--border) bg-(--fill) text-(--ink-secondary) transition-colors duration-200 group-hover:text-(--brand) sm:h-9 sm:w-9">
+      <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-black/10 dark:border-(--border) bg-[#f2f3f7] dark:bg-(--fill) text-(--ink-secondary) transition-colors duration-200 group-hover:text-(--brand) sm:h-9 sm:w-9">
         <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
       </span>
 
@@ -391,7 +391,7 @@ function TechChip({ tech }: { tech: TechItem }) {
     <span
       tabIndex={0}
       style={brandStyle(tech.id)}
-      className="group relative inline-flex cursor-default items-center gap-2 rounded-lg border border-(--border) bg-(--fill) px-3 py-1.5 text-xs text-(--ink) outline-none transition-all duration-200 hover:bg-(--fill-hover) hover:border-black/15 hover:shadow-[0_0_18px_-6px_var(--brand)] focus-visible:ring-2 focus-visible:ring-(--ink)/40 dark:hover:border-zinc-700 sm:text-sm"
+      className="group relative inline-flex cursor-default items-center gap-2 rounded-lg border border-black/12 dark:border-(--border) bg-white/95 dark:bg-(--fill) shadow-[0_1px_2px_rgba(15,23,42,0.05)] dark:shadow-none px-3 py-1.5 text-xs text-(--ink) outline-none transition-all duration-200 hover:bg-white dark:hover:bg-(--fill-hover) hover:border-black/22 hover:shadow-[0_0_18px_-6px_var(--brand)] focus-visible:ring-2 focus-visible:ring-(--ink)/40 dark:hover:border-zinc-700 sm:text-sm"
     >
       <Icon className="h-4 w-4 shrink-0 text-(--ink-secondary) transition-colors group-hover:text-(--brand) group-focus-visible:text-(--brand)" />
       <span>{tech.name}</span>
@@ -438,7 +438,7 @@ export function TechStackSection() {
       </div>
 
       {/* ─── Supporting Stack: Categorized Chips ─── */}
-      <div className="divide-y divide-black/8 border-y border-black/8 dark:divide-zinc-800/60 dark:border-zinc-800/60">
+      <div className="divide-y divide-black/12 border-y border-black/12 dark:divide-zinc-800/60 dark:border-zinc-800/60">
         {CATEGORIES.map((cat) => (
           <div
             key={cat.id}
