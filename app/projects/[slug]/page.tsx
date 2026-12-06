@@ -5,6 +5,8 @@ import { projects, getProjectBySlug } from "@/data/projects";
 import { ProjectDetailContent } from "@/components/project-detail-content";
 import type { Metadata } from "next";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return projects.map((p) => ({
     slug: p.slug,

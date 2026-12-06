@@ -45,13 +45,26 @@ export function SmoothScroll() {
 
   // On route change or initial hash load, handle scroll position
   useEffect(() => {
-    if (typeof window !== "undefined" && window.location.hash) {
-      const hash = window.location.hash
-      const target = document.querySelector(hash)
-      if (target && lenisRef.current) {
-        setTimeout(() => {
-          lenisRef.current?.scrollTo(target as HTMLElement, { offset: -24, duration: 1.0 })
-        }, 150)
+    if (typeof window === "undefined" || !window.location.hash) return
+
+    const rawId = window.location.hash.slice(1)
+    let id: string
+    try {
+      id = decodeURIComponent(rawId)
+    } catch {
+      return
+    }
+
+    if (!id) return
+
+    const target = document.getElementById(id)
+    if (target && lenisRef.current) {
+      const timeoutId = setTimeout(() => {
+        lenisRef.current?.scrollTo(target, { offset: -24, duration: 1.0 })
+      }, 150)
+
+      return () => {
+        clearTimeout(timeoutId)
       }
     }
   }, [pathname])

@@ -143,7 +143,7 @@ export default function RootLayout({
       <body className={`${figtree.variable} ${newsreader.variable} antialiased bg-(--background) text-(--ink)`}>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
         <ThemeProvider
           attribute="class"

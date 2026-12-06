@@ -291,7 +291,7 @@ export default function Home() {
               <a
                 href="https://www.linkedin.com/in/christian-jude-eraldo-012718251/"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="group flex items-center justify-between gap-3 p-3.5 transition-colors hover:bg-black/[0.035] dark:hover:bg-white/3"
               >
                 <div className="flex items-center gap-3 text-(--ink)">
@@ -309,7 +309,7 @@ export default function Home() {
               <a
                 href="https://github.com/ChristianJudeEraldo"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="group flex items-center justify-between gap-3 p-3.5 transition-colors hover:bg-black/[0.035] dark:hover:bg-white/3"
               >
                 <div className="flex items-center gap-3 text-(--ink)">
@@ -351,6 +351,7 @@ export default function Home() {
                 id="name"
                 name="name"
                 required
+                maxLength={100}
                 type="text"
                 placeholder="Your Name"
                 className="w-full rounded-xl border border-black/14 dark:border-white/12 bg-[#f4f5f8] dark:bg-white/5 px-3.5 py-2.5 text-base sm:text-[14px] text-(--ink) placeholder:text-(--ink-tertiary) outline-none focus:bg-white dark:focus:bg-[#1c1c1e] focus:border-(--apple-blue) focus:ring-3 focus:ring-(--apple-blue)/15 transition-all"
@@ -365,6 +366,7 @@ export default function Home() {
                 id="email"
                 name="email"
                 required
+                maxLength={100}
                 type="email"
                 placeholder="your.email@example.com"
                 aria-invalid={!!emailError}
@@ -395,6 +397,7 @@ export default function Home() {
                 id="message"
                 name="message"
                 required
+                maxLength={5000}
                 rows={3}
                 placeholder="Tell me briefly about your project or opportunity."
                 className="w-full resize-none rounded-xl border border-black/14 dark:border-white/12 bg-[#f4f5f8] dark:bg-white/5 px-3.5 py-2.5 text-base sm:text-[14px] leading-relaxed text-(--ink) placeholder:text-(--ink-tertiary) outline-none focus:bg-white dark:focus:bg-[#1c1c1e] focus:border-(--apple-blue) focus:ring-3 focus:ring-(--apple-blue)/15 transition-all"
