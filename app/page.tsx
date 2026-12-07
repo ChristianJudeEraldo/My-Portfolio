@@ -7,7 +7,6 @@ import {
   Award, 
   Database, 
   Code, 
-  Mail, 
   Globe, 
   GitBranch, 
   MapPin, 
@@ -267,153 +266,145 @@ export default function Home() {
           </h2>
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2 items-start">
-          
-          {/* Left Column: Direct Contact & Channels (Apple Settings Grouped List) */}
-          <div className="space-y-4">
-            <div className="card-textured relative rounded-2xl overflow-hidden border border-black/12 dark:border-white/8 divide-y divide-black/10 dark:divide-white/8 text-[13px]">
-              <a
-                href="mailto:cjeraldo@outlook.ph"
-                className="group flex items-center justify-between gap-3 p-3.5 transition-colors hover:bg-black/[0.035] dark:hover:bg-white/3"
-              >
-                <div className="flex items-center gap-3 text-(--ink)">
-                  <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-(--apple-blue)/10 text-(--apple-blue)">
-                    <Mail size={15} strokeWidth={2} />
-                  </div>
-                  <span className="font-medium text-(--ink)">Email</span>
-                </div>
-                <span className="text-[12px] text-(--ink-secondary) group-hover:text-(--apple-blue) transition-colors flex items-center gap-1">
-                  cjeraldo@outlook.ph
-                  <ArrowUpRight size={12} />
-                </span>
-              </a>
+        <div className="bryl-card">
+          <div className="grid gap-6 sm:grid-cols-2 sm:gap-0">
+            {/* Left Column: Connect & Channels */}
+            <div className="flex flex-col justify-between gap-5 pb-6 border-b border-black/10 dark:border-white/8 sm:pb-0 sm:pr-6 sm:border-b-0 sm:border-r">
+              <div className="space-y-1.5">
+                <p className="bryl-label">Connect</p>
+                <p className="text-[13px] leading-relaxed text-(--ink-secondary)">
+                  Have a project, opportunity, or question? Send a message or connect through the links below.
+                </p>
+              </div>
 
-              <a
-                href="https://www.linkedin.com/in/christian-jude-eraldo-012718251/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center justify-between gap-3 p-3.5 transition-colors hover:bg-black/[0.035] dark:hover:bg-white/3"
-              >
-                <div className="flex items-center gap-3 text-(--ink)">
-                  <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-(--apple-blue)/10 text-(--apple-blue)">
-                    <Globe size={15} strokeWidth={2} />
+              <div className="-mx-2.5 divide-y divide-black/10 dark:divide-white/8 text-[13px]">
+                <a
+                  href="https://www.linkedin.com/in/christian-jude-eraldo-012718251/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center justify-between gap-3 px-2.5 py-3 first:rounded-t-xl transition-colors hover:bg-black/[0.035] dark:hover:bg-white/3"
+                >
+                  <div className="flex items-center gap-3 text-(--ink)">
+                    <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-(--apple-blue)/10 text-(--apple-blue)">
+                      <Globe size={15} strokeWidth={2} />
+                    </div>
+                    <span className="font-medium text-(--ink)">LinkedIn</span>
                   </div>
-                  <span className="font-medium text-(--ink)">LinkedIn</span>
-                </div>
-                <span className="text-[12px] text-(--ink-secondary) group-hover:text-(--apple-blue) transition-colors flex items-center gap-1">
-                  Profile
-                  <ArrowUpRight size={12} />
-                </span>
-              </a>
+                  <span className="text-[12px] text-(--ink-secondary) group-hover:text-(--apple-blue) transition-colors flex items-center gap-1">
+                    Profile
+                    <ArrowUpRight size={12} />
+                  </span>
+                </a>
 
-              <a
-                href="https://github.com/ChristianJudeEraldo"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center justify-between gap-3 p-3.5 transition-colors hover:bg-black/[0.035] dark:hover:bg-white/3"
-              >
-                <div className="flex items-center gap-3 text-(--ink)">
-                  <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-(--apple-blue)/10 text-(--apple-blue)">
-                    <GitBranch size={15} strokeWidth={2} />
+                <a
+                  href="https://github.com/ChristianJudeEraldo"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center justify-between gap-3 px-2.5 py-3 transition-colors hover:bg-black/[0.035] dark:hover:bg-white/3"
+                >
+                  <div className="flex items-center gap-3 text-(--ink)">
+                    <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-(--apple-blue)/10 text-(--apple-blue)">
+                      <GitBranch size={15} strokeWidth={2} />
+                    </div>
+                    <span className="font-medium text-(--ink)">GitHub</span>
                   </div>
-                  <span className="font-medium text-(--ink)">GitHub</span>
-                </div>
-                <span className="text-[12px] text-(--ink-secondary) group-hover:text-(--apple-blue) transition-colors flex items-center gap-1">
-                  @ChristianJudeEraldo
-                  <ArrowUpRight size={12} />
-                </span>
-              </a>
+                  <span className="text-[12px] text-(--ink-secondary) group-hover:text-(--apple-blue) transition-colors flex items-center gap-1">
+                    @ChristianJudeEraldo
+                    <ArrowUpRight size={12} />
+                  </span>
+                </a>
 
-              <div className="flex items-center justify-between gap-3 p-3.5">
-                <div className="flex items-center gap-3 text-(--ink)">
-                  <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                    <MapPin size={15} strokeWidth={2} />
+                <div className="flex items-center justify-between gap-3 px-2.5 py-3">
+                  <div className="flex items-center gap-3 text-(--ink)">
+                    <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                      <MapPin size={15} strokeWidth={2} />
+                    </div>
+                    <span className="font-medium text-(--ink)">Location</span>
                   </div>
-                  <span className="font-medium text-(--ink)">Location</span>
+                  <span className="text-[12px] font-medium text-(--ink-secondary)">Philippines</span>
                 </div>
-                <span className="text-[12px] font-medium text-(--ink-secondary)">Philippines</span>
               </div>
             </div>
+
+            {/* Right Column: Send a Message Form */}
+            <form onSubmit={handleContactSubmit} className="space-y-4 sm:pl-6">
+              
+              <div className="hidden" aria-hidden="true">
+                <input type="text" name="botcheck" tabIndex={-1} autoComplete="off" />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="name" className="text-[12px] font-medium text-(--ink-secondary)">
+                  Name
+                </label>
+                <input
+                  id="name"
+                  name="name"
+                  required
+                  maxLength={100}
+                  type="text"
+                  placeholder="Your Name"
+                  className="w-full rounded-xl border border-black/14 dark:border-white/12 bg-[#f4f5f8] dark:bg-white/5 px-3.5 py-2.5 text-base sm:text-[14px] text-(--ink) placeholder:text-(--ink-tertiary) outline-none focus:bg-white dark:focus:bg-[#1c1c1e] focus:border-(--apple-blue) focus:ring-3 focus:ring-(--apple-blue)/15 transition-all"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="email" className="text-[12px] font-medium text-(--ink-secondary)">
+                  Email
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  required
+                  maxLength={100}
+                  type="email"
+                  placeholder="your.email@example.com"
+                  aria-invalid={!!emailError}
+                  aria-describedby={emailError ? "email-error" : undefined}
+                  onChange={(e) => {
+                    if (emailError) setEmailError(validateEmail(e.target.value));
+                  }}
+                  onBlur={(e) => setEmailError(validateEmail(e.target.value))}
+                  className={`w-full rounded-xl border px-3.5 py-2.5 text-base sm:text-[14px] text-(--ink) placeholder:text-(--ink-tertiary) outline-none focus:bg-white dark:focus:bg-[#1c1c1e] focus:ring-3 transition-all bg-[#f4f5f8] dark:bg-white/5 ${
+                    emailError
+                      ? "border-red-400 dark:border-red-500 focus:border-red-500 focus:ring-red-500/15"
+                      : "border-black/14 dark:border-white/12 focus:border-(--apple-blue) focus:ring-(--apple-blue)/15"
+                  }`}
+                />
+                {emailError && (
+                  <p id="email-error" role="alert" className="flex items-center gap-1.5 text-[11px] font-medium text-red-500 dark:text-red-400 animate-in fade-in slide-in-from-top-1 duration-150">
+                    <span aria-hidden="true">⚠</span>
+                    {emailError}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="message" className="text-[12px] font-medium text-(--ink-secondary)">
+                  Message
+                </label>
+                <textarea
+                  id="message"
+                  name="message"
+                  required
+                  maxLength={5000}
+                  rows={3}
+                  placeholder="Tell me briefly about your project or opportunity."
+                  className="w-full resize-none rounded-xl border border-black/14 dark:border-white/12 bg-[#f4f5f8] dark:bg-white/5 px-3.5 py-2.5 text-base sm:text-[14px] leading-relaxed text-(--ink) placeholder:text-(--ink-tertiary) outline-none focus:bg-white dark:focus:bg-[#1c1c1e] focus:border-(--apple-blue) focus:ring-3 focus:ring-(--apple-blue)/15 transition-all"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={isPending}
+                className="apple-button-primary w-full gap-2 py-3 min-h-11 justify-center text-center disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              >
+                {isPending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+                <span>{isPending ? "Sending..." : "Send Message"}</span>
+              </button>
+            </form>
+
           </div>
-
-          {/* Right Column: Send a Message Form */}
-          <form onSubmit={handleContactSubmit} className="bryl-card space-y-4">
-            
-            <div className="hidden" aria-hidden="true">
-              <input type="text" name="botcheck" tabIndex={-1} autoComplete="off" />
-            </div>
-
-            <div className="space-y-1.5">
-              <label htmlFor="name" className="text-[12px] font-medium text-(--ink-secondary)">
-                Name
-              </label>
-              <input
-                id="name"
-                name="name"
-                required
-                maxLength={100}
-                type="text"
-                placeholder="Your Name"
-                className="w-full rounded-xl border border-black/14 dark:border-white/12 bg-[#f4f5f8] dark:bg-white/5 px-3.5 py-2.5 text-base sm:text-[14px] text-(--ink) placeholder:text-(--ink-tertiary) outline-none focus:bg-white dark:focus:bg-[#1c1c1e] focus:border-(--apple-blue) focus:ring-3 focus:ring-(--apple-blue)/15 transition-all"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label htmlFor="email" className="text-[12px] font-medium text-(--ink-secondary)">
-                Email
-              </label>
-              <input
-                id="email"
-                name="email"
-                required
-                maxLength={100}
-                type="email"
-                placeholder="your.email@example.com"
-                aria-invalid={!!emailError}
-                aria-describedby={emailError ? "email-error" : undefined}
-                onChange={(e) => {
-                  if (emailError) setEmailError(validateEmail(e.target.value));
-                }}
-                onBlur={(e) => setEmailError(validateEmail(e.target.value))}
-                className={`w-full rounded-xl border px-3.5 py-2.5 text-base sm:text-[14px] text-(--ink) placeholder:text-(--ink-tertiary) outline-none focus:bg-white dark:focus:bg-[#1c1c1e] focus:ring-3 transition-all bg-[#f4f5f8] dark:bg-white/5 ${
-                  emailError
-                    ? "border-red-400 dark:border-red-500 focus:border-red-500 focus:ring-red-500/15"
-                    : "border-black/14 dark:border-white/12 focus:border-(--apple-blue) focus:ring-(--apple-blue)/15"
-                }`}
-              />
-              {emailError && (
-                <p id="email-error" role="alert" className="flex items-center gap-1.5 text-[11px] font-medium text-red-500 dark:text-red-400 animate-in fade-in slide-in-from-top-1 duration-150">
-                  <span aria-hidden="true">⚠</span>
-                  {emailError}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-1.5">
-              <label htmlFor="message" className="text-[12px] font-medium text-(--ink-secondary)">
-                Message
-              </label>
-              <textarea
-                id="message"
-                name="message"
-                required
-                maxLength={5000}
-                rows={3}
-                placeholder="Tell me briefly about your project or opportunity."
-                className="w-full resize-none rounded-xl border border-black/14 dark:border-white/12 bg-[#f4f5f8] dark:bg-white/5 px-3.5 py-2.5 text-base sm:text-[14px] leading-relaxed text-(--ink) placeholder:text-(--ink-tertiary) outline-none focus:bg-white dark:focus:bg-[#1c1c1e] focus:border-(--apple-blue) focus:ring-3 focus:ring-(--apple-blue)/15 transition-all"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={isPending}
-              className="apple-button-primary w-full gap-2 py-3 min-h-11 justify-center text-center disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-            >
-              {isPending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
-              <span>{isPending ? "Sending..." : "Send Message"}</span>
-            </button>
-          </form>
-
         </div>
       </section>
 

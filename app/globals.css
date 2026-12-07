@@ -580,6 +580,10 @@ html, body {
   .scroll-progress-fill {
     background-color: Highlight;
   }
+
+  .pointer-click-layer {
+    display: none !important;
+  }
 }
 
 .bryl-halftone {
@@ -621,6 +625,9 @@ html, body {
     animation: none !important;
   }
   .circular-reveal-fallback {
+    display: none !important;
+  }
+  .pointer-click-layer {
     display: none !important;
   }
 }
@@ -770,4 +777,83 @@ dialog.video-theater-dialog::backdrop {
   -webkit-backdrop-filter: blur(18px);
   overflow: hidden;
   overscroll-behavior: contain;
+}
+
+/* ─── Pointer Click Micro-Animation ─── */
+.pointer-click-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.pointer-click-burst {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  color: #000000;
+  --ring-opacity: 0.85;
+  --spark-opacity: 0.92;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.dark .pointer-click-burst {
+  color: #ffffff;
+}
+
+.pointer-click-burst.is-accent {
+  --ring-opacity: 0.95;
+  --spark-opacity: 1;
+}
+
+.pointer-click-ring {
+  position: absolute;
+  top: -18px;
+  left: -18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: pointerClickRing 440ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.pointer-click-spark {
+  position: absolute;
+  top: -3.5px;
+  left: -1px;
+  width: 2px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: currentColor;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: pointerClickSpark 400ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes pointerClickRing {
+  0% {
+    transform: scale(0.22);
+    opacity: var(--ring-opacity, 0.85);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes pointerClickSpark {
+  0% {
+    transform: rotate(var(--spark-angle)) translateY(-6px) scaleY(0.9);
+    opacity: var(--spark-opacity, 0.92);
+  }
+  100% {
+    transform: rotate(var(--spark-angle)) translateY(-22px) scaleY(0.25);
+    opacity: 0;
+  }
 }

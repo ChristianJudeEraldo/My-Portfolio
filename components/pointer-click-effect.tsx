@@ -1,0 +1,82 @@
+"use client"
+
+import { useEffect, useRef } from "react"
+
+const INTERACTIVE_SELECTOR =
+  'a[href], button:not([disabled]), [role="button"], [role="tab"], summary, label, input, select, textarea, .deck-card'
+
+const MAX_ACTIVE_BURSTS = 12
+const BURST_LIFETIME_MS = 500
+const SPARK_COUNT = 6
+
+export function PointerClickEffect() {
+  const layerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const layer = layerRef.current
+    if (!layer) return
+
+    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const activeTimers = new Set<number>()
+
+    function handlePointerDown(e: PointerEvent) {
+      if (!layer) return
+      if (!e.isPrimary) return
+      if (e.pointerType === "mouse" && e.button !== 0) return
+      if (document.visibilityState !== "visible") return
+      if (reducedMotionQuery.matches) return
+
+      while (layer.childElementCount >= MAX_ACTIVE_BURSTS && layer.firstElementChild) {
+        layer.firstElementChild.remove()
+      }
+
+      const target = e.target as Element | null
+      const isInteractive = Boolean(target?.closest?.(INTERACTIVE_SELECTOR))
+
+      const burst = document.createElement("span")
+      burst.className = isInteractive
+        ? "pointer-click-burst is-accent"
+        : "pointer-click-burst"
+      burst.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`
+
+      const ring = document.createElement("span")
+      ring.className = "pointer-click-ring"
+      burst.appendChild(ring)
+
+      const baseAngle = Math.random() * 60
+      for (let i = 0; i < SPARK_COUNT; i++) {
+        const spark = document.createElement("span")
+        spark.className = "pointer-click-spark"
+        spark.style.setProperty("--spark-angle", `${baseAngle + i * 60}deg`)
+        burst.appendChild(spark)
+      }
+
+      layer.appendChild(burst)
+
+      const timerId = window.setTimeout(() => {
+        activeTimers.delete(timerId)
+        burst.remove()
+      }, BURST_LIFETIME_MS)
+
+      activeTimers.add(timerId)
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown, {
+      capture: true,
+      passive: true,
+    })
+
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown, {
+        capture: true,
+      })
+      for (const timerId of activeTimers) {
+        window.clearTimeout(timerId)
+      }
+      activeTimers.clear()
+      layer.innerHTML = ""
+    }
+  }, [])
+
+  return <div ref={layerRef} className="pointer-click-layer" aria-hidden="true" />
+}

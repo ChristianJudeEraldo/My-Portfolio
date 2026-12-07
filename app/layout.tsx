@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/site-header";
 import { ScrollProgress } from "@/components/scroll-progress";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { CircularReveal } from "@/components/circular-reveal";
+import { PointerClickEffect } from "@/components/pointer-click-effect";
 import { Toaster } from "sonner";
 
 const figtree = Figtree({
@@ -154,6 +155,7 @@ export default function RootLayout({
             <SmoothScroll />
             <ScrollProgress />
             <CircularReveal />
+            <PointerClickEffect />
             <Toaster position="bottom-right" theme="system" />
             <div className="flex min-h-screen flex-col lg:flex-row relative">
               <SiteHeader />
