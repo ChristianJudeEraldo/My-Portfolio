@@ -19,7 +19,6 @@ export interface Project {
   laurelBadge?: string;
   pillTags?: string[];
   liveUrl?: string;
-  githubUrl?: string;
   thumbnail: string;
   images: ProjectImage[];
   overview: string[];
@@ -152,7 +151,7 @@ export const projects: Project[] = [
     tag: "Financial SaaS",
     badge: "Production App",
     laurelBadge: "Local-First Financial SaaS",
-    pillTags: ["Apple HIG", "POSTGREQSL"],
+    pillTags: ["Apple HIG", "POSTGRESQL"],
     liveUrl: "https://sub-tracer.vercel.app/",
     thumbnail: "/projects/subtrace/thumb.svg",
     images: [

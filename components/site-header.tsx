@@ -1,12 +1,10 @@
 "use client"
 
-import { useState, useEffect, useCallback, useRef } from "react"
+import { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { ModeToggle } from "@/components/mode-toggle"
 import { SoundToggle } from "@/components/sound-toggle"
-import { projects } from "@/data/projects"
-import { certificates } from "@/data/certificates"
-import { experiments } from "@/data/experiments"
 import {
   User,
   Wrench,
@@ -20,6 +18,13 @@ import {
   X,
 } from "lucide-react"
 
+interface NavCounts {
+  skills: number
+  projects: number
+  certificates: number
+  experiments: number
+}
+
 interface NavItem {
   name: string
   href: string
@@ -27,18 +32,6 @@ interface NavItem {
   icon: React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>
   count?: number
 }
-
-const PRIMARY_NAV_ITEMS: NavItem[] = [
-  { name: "About", href: "#about", id: "about", icon: User },
-  { name: "Skills", href: "#skills", id: "skills", icon: Wrench, count: 12 },
-  { name: "Projects", href: "#projects", id: "projects", icon: FolderGit2, count: projects.length },
-]
-
-const EXPLORE_NAV_ITEMS: NavItem[] = [
-  { name: "Certificates", href: "#certificates", id: "certificates", icon: Award, count: certificates.length },
-  { name: "Agentic Lab", href: "#lab", id: "lab", icon: FlaskConical, count: experiments.length },
-  { name: "Contact", href: "#contact", id: "contact", icon: Mail },
-]
 
 const ALL_SECTION_IDS = ["intro", "about", "skills", "projects", "certificates", "lab", "contact"]
 
@@ -155,6 +148,8 @@ const SQUARE_ICON_BTN_CLASS =
 interface SidebarContentProps {
   collapsed: boolean
   activeSection: string
+  primaryNavItems: NavItem[]
+  exploreNavItems: NavItem[]
   isMobileDrawer?: boolean
   closeButtonRef?: React.RefObject<HTMLButtonElement | null>
   onToggleCollapse?: () => void
@@ -166,6 +161,8 @@ interface SidebarContentProps {
 function SidebarContent({
   collapsed,
   activeSection,
+  primaryNavItems,
+  exploreNavItems,
   isMobileDrawer = false,
   closeButtonRef,
   onToggleCollapse,
@@ -290,7 +287,7 @@ function SidebarContent({
       >
         <nav aria-label="Main Navigation" className="flex flex-col">
           <div className="flex flex-col gap-0.5">
-            {PRIMARY_NAV_ITEMS.map(renderNavLink)}
+            {primaryNavItems.map(renderNavLink)}
           </div>
 
           {collapsed ? (
@@ -305,7 +302,7 @@ function SidebarContent({
           )}
 
           <div className="flex flex-col gap-0.5">
-            {EXPLORE_NAV_ITEMS.map(renderNavLink)}
+            {exploreNavItems.map(renderNavLink)}
           </div>
         </nav>
       </div>
@@ -326,8 +323,8 @@ function SidebarContent({
               collapsed ? "flex-col gap-1.5" : "gap-1.5"
             }`}
           >
-            <ModeToggle variant="square" />
-            <SoundToggle variant="square" />
+            <ModeToggle />
+            <SoundToggle />
             <a
               href="https://github.com/ChristianJudeEraldo"
               target="_blank"
@@ -355,7 +352,8 @@ function SidebarContent({
   )
 }
 
-export function SiteHeader() {
+export function SiteHeader({ counts }: { counts: NavCounts }) {
+  const pathname = usePathname()
   const [activeSection, setActiveSection] = useState<string>("intro")
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isCollapsed, setIsCollapsed] = useState(false)
@@ -364,32 +362,64 @@ export function SiteHeader() {
   const mobileCloseBtnRef = useRef<HTMLButtonElement | null>(null)
   const wasMobileMenuOpenRef = useRef(false)
 
-  // Track active section via scroll position
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + 180
+  const primaryNavItems = useMemo<NavItem[]>(
+    () => [
+      { name: "About", href: "#about", id: "about", icon: User },
+      { name: "Skills", href: "#skills", id: "skills", icon: Wrench, count: counts.skills },
+      { name: "Projects", href: "#projects", id: "projects", icon: FolderGit2, count: counts.projects },
+    ],
+    [counts.skills, counts.projects],
+  )
 
-      for (let i = ALL_SECTION_IDS.length - 1; i >= 0; i--) {
-        const id = ALL_SECTION_IDS[i]
-        const element = document.getElementById(id)
-        if (element) {
-          const top = element.offsetTop
-          if (scrollPosition >= top) {
-            setActiveSection(id)
-            return
-          }
+  const exploreNavItems = useMemo<NavItem[]>(
+    () => [
+      { name: "Certificates", href: "#certificates", id: "certificates", icon: Award, count: counts.certificates },
+      { name: "Agentic Lab", href: "#lab", id: "lab", icon: FlaskConical, count: counts.experiments },
+      { name: "Contact", href: "#contact", id: "contact", icon: Mail },
+    ],
+    [counts.certificates, counts.experiments],
+  )
+
+  // Track active section via cached elements & rAF-throttled scroll position (only on home route)
+  useEffect(() => {
+    if (pathname !== "/") return
+
+    const sections = ALL_SECTION_IDS.map((id) => ({
+      id,
+      el: document.getElementById(id),
+    })).filter((item): item is { id: string; el: HTMLElement } => item.el !== null)
+
+    if (sections.length === 0) return
+
+    let rafId: number | null = null
+
+    const computeActive = () => {
+      const scrollPosition = window.scrollY + 180
+      for (let i = sections.length - 1; i >= 0; i--) {
+        if (scrollPosition >= sections[i].el.offsetTop) {
+          setActiveSection(sections[i].id)
+          return
         }
       }
       setActiveSection("intro")
     }
 
+    const handleScroll = () => {
+      if (rafId !== null) return
+      rafId = requestAnimationFrame(() => {
+        computeActive()
+        rafId = null
+      })
+    }
+
     window.addEventListener("scroll", handleScroll, { passive: true })
-    handleScroll()
+    computeActive()
 
     return () => {
       window.removeEventListener("scroll", handleScroll)
+      if (rafId !== null) cancelAnimationFrame(rafId)
     }
-  }, [])
+  }, [pathname])
 
   // Handle mobile drawer Escape dismissal, scroll lock, and focus management
   useEffect(() => {
@@ -471,9 +501,9 @@ export function SiteHeader() {
         </Link>
 
         <div className="flex items-center gap-1.5">
-          <ModeToggle variant="square" />
+          <ModeToggle />
           <div className="hidden sm:flex">
-            <SoundToggle variant="square" />
+            <SoundToggle />
           </div>
           <button
             ref={mobileOpenBtnRef}
@@ -514,6 +544,8 @@ export function SiteHeader() {
             <SidebarContent
               collapsed={false}
               activeSection={activeSection}
+              primaryNavItems={primaryNavItems}
+              exploreNavItems={exploreNavItems}
               isMobileDrawer={true}
               closeButtonRef={mobileCloseBtnRef}
               onCloseDrawer={() => setIsMobileMenuOpen(false)}
@@ -542,6 +574,8 @@ export function SiteHeader() {
         <SidebarContent
           collapsed={isCollapsed}
           activeSection={activeSection}
+          primaryNavItems={primaryNavItems}
+          exploreNavItems={exploreNavItems}
           onToggleCollapse={() => setIsCollapsed((prev) => !prev)}
           onNavigateSection={scrollToSection}
           onNavigateTop={scrollToTop}

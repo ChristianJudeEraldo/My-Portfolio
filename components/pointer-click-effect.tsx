@@ -74,7 +74,7 @@ export function PointerClickEffect() {
         window.clearTimeout(timerId)
       }
       activeTimers.clear()
-      layer.innerHTML = ""
+      layer.textContent = ""
     }
   }, [])
 

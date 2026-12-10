@@ -6,9 +6,10 @@ import { SoundProvider } from "@/components/sound-provider";
 import { SiteHeader } from "@/components/site-header";
 import { ScrollProgress } from "@/components/scroll-progress";
 import { SmoothScroll } from "@/components/smooth-scroll";
-import { CircularReveal } from "@/components/circular-reveal";
 import { PointerClickEffect } from "@/components/pointer-click-effect";
-import { Toaster } from "sonner";
+import { projects } from "@/data/projects";
+import { certificates } from "@/data/certificates";
+import { experiments } from "@/data/experiments";
 
 const figtree = Figtree({
   subsets: ["latin"],
@@ -154,11 +155,16 @@ export default function RootLayout({
           <SoundProvider>
             <SmoothScroll />
             <ScrollProgress />
-            <CircularReveal />
             <PointerClickEffect />
-            <Toaster position="bottom-right" theme="system" />
             <div className="flex min-h-screen flex-col lg:flex-row relative">
-              <SiteHeader />
+              <SiteHeader
+                counts={{
+                  skills: 14,
+                  projects: projects.length,
+                  certificates: certificates.length,
+                  experiments: experiments.length,
+                }}
+              />
               <main className="flex-1 w-full min-w-0">
                 <div className="mx-auto w-full max-w-3xl px-4 py-6 md:px-8 md:py-10">
                   {children}

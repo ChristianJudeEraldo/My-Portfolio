@@ -8,7 +8,6 @@ export interface Certificate {
   category: string;
   credentialId?: string;
   verificationUrl: string;
-  pdfUrl?: string;
   skills: string[];
 }
 

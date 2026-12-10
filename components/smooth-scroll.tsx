@@ -2,44 +2,81 @@
 
 import { useEffect, useRef } from "react"
 import { usePathname } from "next/navigation"
-import Lenis from "lenis"
+import type Lenis from "lenis"
 
 export function SmoothScroll() {
   const pathname = usePathname()
   const lenisRef = useRef<Lenis | null>(null)
 
   useEffect(() => {
-    // Respect user's reduced motion preference
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (prefersReducedMotion) return
+    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches
+    if (prefersReducedMotion || isCoarsePointer) return
 
-    const lenis = new Lenis({
-      duration: 1.1,
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: "vertical",
-      gestureOrientation: "vertical",
-      smoothWheel: true,
-      wheelMultiplier: 1.0,
-      touchMultiplier: 1.5,
+    let cancelled = false
+    let rafId: number | null = null
+    let instance: Lenis | null = null
+    let onVisibilityChange: (() => void) | null = null
+
+    import("lenis").then(({ default: LenisCtor }) => {
+      if (cancelled) return
+
+      const lenis = new LenisCtor({
+        duration: 1.1,
+        easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        orientation: "vertical",
+        gestureOrientation: "vertical",
+        smoothWheel: true,
+        wheelMultiplier: 1.0,
+        touchMultiplier: 1.5,
+        anchors: { offset: -24, duration: 1.0 },
+      })
+
+      instance = lenis
+      lenisRef.current = lenis
+      ;(window as unknown as { __lenis?: Lenis }).__lenis = lenis
+
+      const raf = (time: number) => {
+        if (document.visibilityState === "hidden") {
+          rafId = null
+          return
+        }
+        lenis.raf(time)
+        rafId = requestAnimationFrame(raf)
+      }
+
+      const startRaf = () => {
+        if (rafId === null && document.visibilityState !== "hidden") {
+          rafId = requestAnimationFrame(raf)
+        }
+      }
+
+      onVisibilityChange = () => {
+        if (document.visibilityState === "hidden") {
+          if (rafId !== null) {
+            cancelAnimationFrame(rafId)
+            rafId = null
+          }
+        } else {
+          startRaf()
+        }
+      }
+
+      document.addEventListener("visibilitychange", onVisibilityChange)
+      startRaf()
     })
 
-    lenisRef.current = lenis
-    ;(window as any).__lenis = lenis
-
-    let rafId: number
-
-    function raf(time: number) {
-      lenis.raf(time)
-      rafId = requestAnimationFrame(raf)
-    }
-
-    rafId = requestAnimationFrame(raf)
-
     return () => {
-      cancelAnimationFrame(rafId)
-      lenis.destroy()
+      cancelled = true
+      if (onVisibilityChange) {
+        document.removeEventListener("visibilitychange", onVisibilityChange)
+      }
+      if (rafId !== null) cancelAnimationFrame(rafId)
+      if (instance) {
+        instance.destroy()
+      }
       lenisRef.current = null
-      delete (window as any).__lenis
+      delete (window as unknown as { __lenis?: Lenis }).__lenis
     }
   }, [])
 

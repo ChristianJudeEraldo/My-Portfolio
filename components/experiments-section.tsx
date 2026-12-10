@@ -27,7 +27,6 @@ function syncVideoTime(video: HTMLVideoElement, targetTime: number) {
 }
 
 function ExperimentCard({ experiment }: { experiment: Experiment }) {
-  const [mediaReady, setMediaReady] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
   const [isTheaterOpen, setIsTheaterOpen] = useState(false);
 
@@ -36,40 +35,6 @@ function ExperimentCard({ experiment }: { experiment: Experiment }) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
 
   const theaterTitleId = useId();
-
-  // Feature-detect native <video loading="lazy">; fall back to IntersectionObserver in Safari/Firefox
-  useEffect(() => {
-    const supportsLazyMedia =
-      typeof HTMLMediaElement !== "undefined" &&
-      Object.hasOwn(HTMLMediaElement.prototype, "loading");
-
-    if (supportsLazyMedia) {
-      setMediaReady(true);
-      return;
-    }
-
-    const video = inlineVideoRef.current;
-    if (!video || typeof IntersectionObserver === "undefined") {
-      setMediaReady(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setMediaReady(true);
-            observer.disconnect();
-            break;
-          }
-        }
-      },
-      { rootMargin: "250px 0px" }
-    );
-
-    observer.observe(video);
-    return () => observer.disconnect();
-  }, []);
 
   // Light-dismiss fallback for browsers without <dialog closedby="any"> (e.g. Safari)
   useEffect(() => {
@@ -120,7 +85,6 @@ function ExperimentCard({ experiment }: { experiment: Experiment }) {
   }, []);
 
   const handleStartInline = () => {
-    setMediaReady(true);
     setHasStarted(true);
     const video = inlineVideoRef.current;
     if (!video) return;
@@ -169,7 +133,6 @@ function ExperimentCard({ experiment }: { experiment: Experiment }) {
 
     const inline = inlineVideoRef.current;
     if (inline && closeTime > 0) {
-      setMediaReady(true);
       setHasStarted(true);
       inline.muted = closeMuted;
       inline.volume = closeVolume;
@@ -216,7 +179,7 @@ function ExperimentCard({ experiment }: { experiment: Experiment }) {
             preload="none"
             playsInline
             controls={hasStarted}
-            poster={mediaReady ? experiment.posterSrc : undefined}
+            poster={hasStarted ? experiment.posterSrc : undefined}
             aria-label={experiment.title}
             className="h-full w-full object-contain bg-[#0a0a0c] block"
           >
@@ -387,7 +350,7 @@ function ExperimentCard({ experiment }: { experiment: Experiment }) {
 
 export function ExperimentsSection() {
   return (
-    <section id="lab" className="animate-fade-up stagger-5 space-y-5">
+    <section id="lab" className="scroll-mt-6 animate-fade-up stagger-5 space-y-5">
       <div>
         <h2 className="bryl-label">Agentic Lab</h2>
         <p className="text-[13.5px] sm:text-[14px] text-(--ink-secondary) mt-1.5">

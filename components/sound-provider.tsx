@@ -1,18 +1,13 @@
 "use client"
 
-import { createContext, useContext, useCallback, useEffect, useRef, useState, type ReactNode } from "react"
+import { createContext, useContext, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 
-// ─── Sound Definitions (Cuelume-inspired synthesized UI sounds) ───
-// Each sound is defined as layers of oscillators/noise, synthesized
-// in real-time via the Web Audio API — no audio files needed.
+// ─── Sound Definitions (synthesized in real-time via Web Audio API) ───
 
 type ToneLayer = {
   kind: "tone"
   waveform: OscillatorType
   frequency: number
-  glideTo?: number
-  glideTime?: number
-  detune?: number
   offset?: number
   attack: number
   decay: number
@@ -45,7 +40,7 @@ type SoundDef = {
   shimmer?: ShimmerConfig
 }
 
-const SOUNDS: Record<string, SoundDef> = {
+const SOUNDS = {
   chime: {
     masterGain: 0.5,
     layers: [
@@ -53,13 +48,6 @@ const SOUNDS: Record<string, SoundDef> = {
       { kind: "tone", waveform: "sine", frequency: 1568, offset: 0.09, attack: 0.006, decay: 0.26, peak: 0.08 },
     ],
     shimmer: { delay: 0.12, feedback: 0.25, wet: 0.18, lowpass: 4000 },
-  },
-  droplet: {
-    masterGain: 0.55,
-    layers: [
-      { kind: "tone", waveform: "sine", frequency: 1200, glideTo: 550, glideTime: 0.14, attack: 0.004, decay: 0.2, peak: 0.075 },
-    ],
-    shimmer: { delay: 0.09, feedback: 0.2, wet: 0.15, lowpass: 3000 },
   },
   tick: {
     masterGain: 0.4,
@@ -81,23 +69,7 @@ const SOUNDS: Record<string, SoundDef> = {
       { kind: "tone", waveform: "sine", frequency: 3200, offset: 0.006, attack: 0.001, decay: 0.05, peak: 0.02 },
     ],
   },
-  toggle: {
-    masterGain: 0.4,
-    layers: [
-      { kind: "noise", filterType: "bandpass", filterFrequency: 2200, filterQ: 1.6, attack: 0.001, decay: 0.016, peak: 0.12 },
-      { kind: "noise", filterType: "bandpass", filterFrequency: 3800, filterQ: 1.6, offset: 0.024, attack: 0.001, decay: 0.02, peak: 0.1 },
-    ],
-  },
-  success: {
-    masterGain: 0.5,
-    layers: [
-      { kind: "tone", waveform: "sine", frequency: 880, attack: 0.004, decay: 0.09, peak: 0.06 },
-      { kind: "tone", waveform: "sine", frequency: 1108.73, offset: 0.06, attack: 0.004, decay: 0.1, peak: 0.06 },
-      { kind: "tone", waveform: "sine", frequency: 1318.51, offset: 0.12, attack: 0.004, decay: 0.18, peak: 0.07 },
-    ],
-    shimmer: { delay: 0.1, feedback: 0.22, wet: 0.16, lowpass: 4500 },
-  },
-}
+} satisfies Record<string, SoundDef>
 
 type SoundName = keyof typeof SOUNDS
 
@@ -105,16 +77,28 @@ type SoundName = keyof typeof SOUNDS
 
 const TAIL = 0.05
 const EPSILON = 0.001
+const NOISE_BUFFER_DURATION = 0.1
+
+const noiseBufferCache = new WeakMap<AudioContext, AudioBuffer>()
+
+function getNoiseBuffer(ctx: AudioContext): AudioBuffer {
+  let buffer = noiseBufferCache.get(ctx)
+  if (!buffer) {
+    const sampleCount = Math.max(1, Math.floor(NOISE_BUFFER_DURATION * ctx.sampleRate))
+    buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate)
+    const data = buffer.getChannelData(0)
+    for (let i = 0; i < sampleCount; i++) {
+      data[i] = 2 * Math.random() - 1
+    }
+    noiseBufferCache.set(ctx, buffer)
+  }
+  return buffer
+}
 
 function playTone(ctx: AudioContext, dest: AudioNode, layer: ToneLayer, startTime: number) {
   const osc = ctx.createOscillator()
   osc.type = layer.waveform
   osc.frequency.setValueAtTime(layer.frequency, startTime)
-  if (layer.detune) osc.detune.value = layer.detune
-  if (layer.glideTo !== undefined) {
-    const glideTime = layer.glideTime ?? layer.attack + layer.decay
-    osc.frequency.exponentialRampToValueAtTime(layer.glideTo, startTime + glideTime)
-  }
   const gain = ctx.createGain()
   gain.gain.setValueAtTime(0.0001, startTime)
   gain.gain.exponentialRampToValueAtTime(layer.peak, startTime + layer.attack)
@@ -125,14 +109,9 @@ function playTone(ctx: AudioContext, dest: AudioNode, layer: ToneLayer, startTim
 }
 
 function playNoise(ctx: AudioContext, dest: AudioNode, layer: NoiseLayer, startTime: number) {
-  const duration = layer.attack + layer.decay + TAIL
-  const sampleCount = Math.max(1, Math.floor(duration * ctx.sampleRate))
-  const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate)
-  const data = buffer.getChannelData(0)
-  for (let i = 0; i < sampleCount; i++) data[i] = 2 * Math.random() - 1
-
+  const duration = Math.min(NOISE_BUFFER_DURATION, layer.attack + layer.decay + TAIL)
   const source = ctx.createBufferSource()
-  source.buffer = buffer
+  source.buffer = getNoiseBuffer(ctx)
 
   const filter = ctx.createBiquadFilter()
   filter.type = layer.filterType
@@ -168,7 +147,7 @@ function addShimmer(
   source.connect(delay)
   delay.connect(lp)
   lp.connect(fb)
-  fb.connect(delay) // feedback loop
+  fb.connect(delay)
   lp.connect(wet)
   wet.connect(dest)
 
@@ -191,7 +170,6 @@ function synthesize(ctx: AudioContext, def: SoundDef) {
     else playNoise(ctx, master, layer, t)
   }
 
-  // Calculate total duration for cleanup
   const maxLayerDur = Math.max(...def.layers.map((l) => (l.offset ?? 0) + l.attack + l.decay + TAIL))
   const shimmerTail = def.shimmer
     ? def.shimmer.feedback >= 1
@@ -229,7 +207,6 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   const enabledRef = useRef(false)
   const ctxRef = useRef<AudioContext | null>(null)
 
-  // Read from localStorage on mount
   useEffect(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY)
@@ -243,7 +220,9 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   const getAudioContext = useCallback(() => {
     if (ctxRef.current) return ctxRef.current
     if (typeof window === "undefined") return null
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
     if (!AudioCtx) return null
     try {
       ctxRef.current = new AudioCtx()
@@ -274,25 +253,13 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     [getAudioContext],
   )
 
-  const setEnabled = useCallback(
-    (value: boolean) => {
-      setEnabledState(value)
-      enabledRef.current = value
-      try {
-        localStorage.setItem(STORAGE_KEY, String(value))
-      } catch {}
-    },
-    [],
-  )
-
-  // Expose globally for non-React code
-  useEffect(() => {
-    ;(window as unknown as { siteSound: { play: typeof play; setEnabled: typeof setEnabled; isEnabled: () => boolean } }).siteSound = {
-      play,
-      setEnabled,
-      isEnabled: () => enabled,
-    }
-  }, [play, setEnabled, enabled])
+  const setEnabled = useCallback((value: boolean) => {
+    setEnabledState(value)
+    enabledRef.current = value
+    try {
+      localStorage.setItem(STORAGE_KEY, String(value))
+    } catch {}
+  }, [])
 
   // ─── Auto-wire interactive elements with hover/press/release sounds ───
   useEffect(() => {
@@ -303,7 +270,9 @@ export function SoundProvider({ children }: { children: ReactNode }) {
 
     function handlePointerEnter(e: PointerEvent) {
       if (e.pointerType !== "mouse") return
-      const target = (e.target as Element)?.closest?.("a[href], button:not([disabled]), [role='button'], [role='tab'], summary")
+      const target = (e.target as Element)?.closest?.(
+        "a[href], button:not([disabled]), [role='button'], [role='tab'], summary",
+      )
       if (!target) return
       if (target.closest("[data-sound-silent]")) return
       const now = performance.now()
@@ -339,9 +308,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     }
   }, [enabled, play])
 
-  return (
-    <SoundContext value={{ enabled, setEnabled, play }}>
-      {children}
-    </SoundContext>
-  )
+  const value = useMemo(() => ({ enabled, setEnabled, play }), [enabled, setEnabled, play])
+
+  return <SoundContext value={value}>{children}</SoundContext>
 }

@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@plugin "@tailwindcss/typography";
 
 /* Tailwind v4: enable dark: utilities based on the .dark class */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -13,9 +12,7 @@
 :root {
   /* Apple HIG Light Theme — softened to reduce glare */
   --background: #e5e6eb;
-  --surface: #ffffff;
   --surface-translucent: rgba(255, 255, 255, 0.88);
-  --surface-elevated: #ffffff;
   
   --ink: #18181b;
   --ink-secondary: #4e4e56;
@@ -27,7 +24,6 @@
   --fill-hover: rgba(15, 23, 42, 0.10);
   
   --apple-blue: #0071e3;
-  --apple-blue-hover: #0077ed;
   --apple-green: #34c759;
 
   /* Monochrome Buttons & Progress Bar */
@@ -37,31 +33,13 @@
   --progress-track: rgba(0, 0, 0, 0.06);
   --progress-fill: #18181b;
   
-  /* Grays ramp for backward compatibility */
-  --gray-50: #f8f8fa;
-  --gray-100: #ededf0;
-  --gray-200: #e0e0e5;
-  --gray-300: #d1d1d6;
-  --gray-400: #a1a1a6;
-  --gray-500: #86868b;
-  --gray-600: #636366;
-  --gray-700: #48484a;
-  --gray-800: #2c2c2e;
-  --gray-900: #1c1c1e;
-  --gray-950: #1d1d1f;
-
-  /* Subtle ambient pattern */
-  --halftone-color: rgba(0, 0, 0, 0.03);
-  
   color-scheme: light;
 }
 
 .dark {
   /* Apple HIG Dark Theme */
   --background: #000000;
-  --surface: #1c1c1e;
   --surface-translucent: rgba(28, 28, 30, 0.82);
-  --surface-elevated: #2c2c2e;
   
   --ink: #f5f5f7;
   --ink-secondary: #86868b;
@@ -73,7 +51,6 @@
   --fill-hover: rgba(255, 255, 255, 0.14);
   
   --apple-blue: #2997ff;
-  --apple-blue-hover: #0a84ff;
   --apple-green: #30d158;
 
   /* Monochrome Buttons & Progress Bar */
@@ -82,22 +59,6 @@
   --btn-primary-ink: #09090b;
   --progress-track: rgba(255, 255, 255, 0.08);
   --progress-fill: #f5f5f7;
-  
-  /* Grays ramp for backward compatibility */
-  --gray-50: #141416;
-  --gray-100: #1c1c1e;
-  --gray-200: #2c2c2e;
-  --gray-300: #3a3a3c;
-  --gray-400: #636366;
-  --gray-500: #86868b;
-  --gray-600: #aeaeb2;
-  --gray-700: #c7c7cc;
-  --gray-800: #e5e5ea;
-  --gray-900: #f5f5f7;
-  --gray-950: #ffffff;
-
-  /* Subtle ambient pattern */
-  --halftone-color: rgba(255, 255, 255, 0.03);
 
   color-scheme: dark;
 }
@@ -368,38 +329,6 @@ html, body {
   z-index: 9999;
 }
 
-.dark::view-transition-old(root) {
-  z-index: 1;
-}
-
-.dark::view-transition-new(root) {
-  z-index: 9999;
-}
-
-/* Fallback for legacy browsers without View Transitions */
-.circular-reveal-fallback {
-  position: fixed;
-  inset: 0;
-  z-index: 99999;
-  pointer-events: none;
-  animation: circularRevealFallback 450ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes circularRevealFallback {
-  0% {
-    clip-path: circle(0px at var(--reveal-x, 50%) var(--reveal-y, 50%));
-    opacity: 1;
-  }
-  75% {
-    clip-path: circle(var(--reveal-r, 1500px) at var(--reveal-x, 50%) var(--reveal-y, 50%));
-    opacity: 1;
-  }
-  100% {
-    clip-path: circle(var(--reveal-r, 1500px) at var(--reveal-x, 50%) var(--reveal-y, 50%));
-    opacity: 0;
-  }
-}
-
 /* Apple HIG Surface Components */
 .bryl-card {
   border: 1px solid var(--border);
@@ -408,7 +337,7 @@ html, body {
     0 1px 2px rgba(15, 23, 42, 0.06),
     0 8px 22px -6px rgba(15, 23, 42, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  transition: all 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1), border-color 300ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 300ms cubic-bezier(0.16, 1, 0.3, 1);
   padding: 1.125rem;
 }
 
@@ -458,40 +387,6 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 180ms ease;
-}
-
-.bryl-pill-inverted {
-  background-color: var(--btn-primary-bg);
-  color: var(--btn-primary-ink);
-  border: none;
-}
-
-.bryl-button {
-  background-color: var(--ink);
-  color: var(--background);
-  height: 36px;
-  padding: 0 16px;
-  border-radius: 9999px;
-  font-size: 13px;
-  font-weight: 500;
-  font-family: var(--font-sans);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
-  border: none;
-  cursor: pointer;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-}
-
-.bryl-button:hover {
-  opacity: 0.9;
-  transform: scale(1.01);
-}
-
-.bryl-button:active {
-  transform: scale(0.98);
 }
 
 .apple-button-primary {
@@ -506,7 +401,7 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1), transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
   border: 1px solid transparent;
   cursor: pointer;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
@@ -526,8 +421,7 @@ html, body {
 }
 
 .apple-button-primary:focus-visible,
-.apple-button-secondary:focus-visible,
-.bryl-button:focus-visible {
+.apple-button-secondary:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
@@ -545,7 +439,7 @@ html, body {
   align-items: center;
   justify-content: center;
   border: 1px solid var(--border);
-  transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms cubic-bezier(0.16, 1, 0.3, 1), transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
   cursor: pointer;
 }
 
@@ -570,8 +464,7 @@ html, body {
   }
 
   .apple-button-primary,
-  .apple-button-secondary,
-  .bryl-button {
+  .apple-button-secondary {
     border: 1px solid ButtonText;
     background-color: ButtonFace;
     color: ButtonText;
@@ -586,30 +479,10 @@ html, body {
   }
 }
 
-.bryl-halftone {
-  background-image: radial-gradient(var(--halftone-color) 1px, transparent 1px);
-  background-size: 12px 12px;
-  mask-image: radial-gradient(circle at center, black 0%, transparent 80%);
-  -webkit-mask-image: radial-gradient(circle at center, black 0%, transparent 80%);
-}
-
 .bryl-hairline {
   height: 1px;
   width: 100%;
   background-color: var(--separator);
-}
-
-.bryl-hairline-v {
-  width: 1px;
-  height: 100%;
-  background-color: var(--separator);
-}
-
-.bryl-image-hover {
-  transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1), opacity 500ms ease;
-}
-.bryl-card:hover .bryl-image-hover {
-  transform: scale(1.03);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -623,9 +496,6 @@ html, body {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
-  }
-  .circular-reveal-fallback {
-    display: none !important;
   }
   .pointer-click-layer {
     display: none !important;

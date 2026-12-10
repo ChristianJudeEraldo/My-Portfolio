@@ -67,7 +67,7 @@ export function ProjectsSection() {
   };
 
   return (
-    <section id="projects" className="animate-fade-up stagger-4 space-y-6">
+    <section id="projects" className="scroll-mt-6 animate-fade-up stagger-4 space-y-6">
       {/* ─── Header matching Tech Stack section font & style ─── */}
       <div className="flex items-center justify-between">
         <p className="bryl-label">Projects</p>

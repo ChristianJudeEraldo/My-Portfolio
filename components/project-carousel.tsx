@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { createPortal } from "react-dom";
+import { useCallback, useState } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, Image as ImageIcon, Maximize2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Image as ImageIcon, Maximize2 } from "lucide-react";
+import { ImageLightbox } from "@/components/image-lightbox";
 import type { ProjectImage } from "@/data/projects";
 
 interface ProjectCarouselProps {
@@ -14,55 +14,39 @@ interface ProjectCarouselProps {
 export function ProjectCarousel({ images, title }: ProjectCarouselProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
+  const count = images?.length ?? 0;
+
+  const handlePrev = useCallback(
+    (e?: React.MouseEvent) => {
+      if (e) e.stopPropagation();
+      setCurrentIndex((prev) => (prev === 0 ? count - 1 : prev - 1));
+    },
+    [count]
+  );
+
+  const handleNext = useCallback(
+    (e?: React.MouseEvent) => {
+      if (e) e.stopPropagation();
+      setCurrentIndex((prev) => (prev === count - 1 ? 0 : prev + 1));
+    },
+    [count]
+  );
+
+  const handleCloseLightbox = useCallback(() => {
+    setIsLightboxOpen(false);
   }, []);
 
-  if (!images || images.length === 0) {
+  if (!images || count === 0) {
     return null;
   }
 
   const currentImage = images[currentIndex];
 
-  const handlePrev = (e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
-    setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
-  };
-
-  const handleNext = (e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
-    setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
-  };
-
-  // Lightbox keyboard controls & scroll lock
-  useEffect(() => {
-    if (!isLightboxOpen) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setIsLightboxOpen(false);
-      } else if (e.key === "ArrowLeft") {
-        setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
-      } else if (e.key === "ArrowRight") {
-        setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "unset";
-    };
-  }, [isLightboxOpen, images.length]);
-
   return (
     <div className="space-y-2.5">
       {/* Main Image Viewport (Click to open full uncropped screenshot) */}
-      <div 
+      <div
         onClick={() => setIsLightboxOpen(true)}
         className="relative w-full aspect-video rounded-2xl overflow-hidden border border-black/8 dark:border-white/10 bg-black/4 dark:bg-white/4 shadow-sm group cursor-zoom-in"
       >
@@ -70,9 +54,9 @@ export function ProjectCarousel({ images, title }: ProjectCarouselProps) {
           src={currentImage.src}
           alt={currentImage.caption || `${title} screenshot ${currentIndex + 1}`}
           fill
-          unoptimized
+          sizes="(max-width: 768px) 100vw, 768px"
           className="object-cover transition-opacity duration-300"
-          priority
+          preload
         />
 
         {/* Hover Fullscreen Hint Badge */}
@@ -84,7 +68,7 @@ export function ProjectCarousel({ images, title }: ProjectCarouselProps) {
         </div>
 
         {/* Carousel Navigation Buttons */}
-        {images.length > 1 && (
+        {count > 1 && (
           <div className="absolute inset-0 flex items-center justify-between p-3 opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
             <button
               type="button"
@@ -107,11 +91,11 @@ export function ProjectCarousel({ images, title }: ProjectCarouselProps) {
         )}
 
         {/* Counter Pill */}
-        {images.length > 1 && (
+        {count > 1 && (
           <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md text-white text-[11px] font-medium tracking-wide flex items-center gap-1.5 shadow-sm z-10">
             <ImageIcon size={12} className="opacity-80" />
             <span>
-              {currentIndex + 1} / {images.length}
+              {currentIndex + 1} / {count}
             </span>
           </div>
         )}
@@ -132,94 +116,16 @@ export function ProjectCarousel({ images, title }: ProjectCarouselProps) {
         </button>
       </div>
 
-      {/* ─── Fullscreen Lightbox Modal (Portal to body so it covers sidebar & entire viewport with zero scrolling) ─── */}
-      {mounted && isLightboxOpen && createPortal(
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${title} screenshot full view`}
-          className="fixed inset-0 z-[100] h-screen w-screen flex flex-col justify-between overflow-hidden p-3 sm:p-6 bg-black/95 backdrop-blur-2xl select-none"
-          onClick={() => setIsLightboxOpen(false)}
-        >
-          {/* Top Bar - Fixed height */}
-          <div 
-            className="shrink-0 flex items-center justify-between gap-3 text-white max-w-7xl mx-auto w-full px-2 py-1"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="min-w-0 pr-2">
-              <h4 className="font-sans font-semibold text-[14px] sm:text-[16px] text-white truncate">
-                {title}
-              </h4>
-              <p className="text-[11px] sm:text-[12px] text-white/70">
-                Full Uncropped View · {currentIndex + 1} of {images.length}
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="hidden md:inline-block text-[11px] font-mono text-white/50 px-2">
-                ESC to close · Arrows to navigate
-              </span>
-              <button
-                type="button"
-                onClick={() => setIsLightboxOpen(false)}
-                className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
-                aria-label="Close full view"
-              >
-                <X size={18} />
-              </button>
-            </div>
-          </div>
-
-          {/* Main Uncropped Viewport - Centered, scaled by aspect-ratio, zero scroll */}
-          <div 
-            className="flex-1 min-h-0 w-full max-w-7xl mx-auto flex items-center justify-center relative p-2 my-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Native img with max constraints guarantees 100% visible, centered, uncropped, zero scroll */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={currentImage.src}
-              alt={currentImage.caption || `${title} full view`}
-              className="max-h-[76vh] max-w-[92vw] w-auto h-auto object-contain rounded-xl shadow-2xl select-none mx-auto block"
-            />
-
-            {/* Navigation Overlay Arrows */}
-            {images.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  onClick={handlePrev}
-                  aria-label="Previous screenshot"
-                  className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/60 hover:bg-black/85 text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition-all cursor-pointer shadow-lg hover:scale-105 active:scale-95 z-10"
-                >
-                  <ChevronLeft size={24} strokeWidth={2.5} />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleNext}
-                  aria-label="Next screenshot"
-                  className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/60 hover:bg-black/85 text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition-all cursor-pointer shadow-lg hover:scale-105 active:scale-95 z-10"
-                >
-                  <ChevronRight size={24} strokeWidth={2.5} />
-                </button>
-              </>
-            )}
-          </div>
-
-          {/* Bottom Caption Bar - Fixed height */}
-          <div 
-            className="shrink-0 max-w-4xl mx-auto w-full px-2 text-center"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {currentImage.caption && (
-              <p className="text-[12px] sm:text-[13px] text-white/90 leading-relaxed font-normal bg-white/10 dark:bg-black/60 backdrop-blur-md px-4 py-2 rounded-xl border border-white/10 truncate sm:whitespace-normal">
-                {currentImage.caption}
-              </p>
-            )}
-          </div>
-        </div>,
-        document.body
-      )}
+      <ImageLightbox
+        isOpen={isLightboxOpen}
+        images={images}
+        currentIndex={currentIndex}
+        title={title}
+        subtitlePrefix="Full Uncropped View"
+        onClose={handleCloseLightbox}
+        onPrev={handlePrev}
+        onNext={handleNext}
+      />
     </div>
   );
 }

@@ -337,20 +337,28 @@ function Reveal({
   );
 }
 
-function trackSpotlight(e: React.MouseEvent<HTMLElement>) {
-  const rect = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-  e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
-}
-
-// ─── Feature Card (primary tools) ───
-
 function FeatureCard({ tech }: { tech: TechItem }) {
   const Icon = tech.icon;
+  const rectRef = useRef<DOMRect | null>(null);
+
+  const handleMouseEnter = (e: React.MouseEvent<HTMLElement>) => {
+    rectRef.current = e.currentTarget.getBoundingClientRect();
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    const rect = rectRef.current ?? e.currentTarget.getBoundingClientRect();
+    rectRef.current = rect;
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
+  };
 
   return (
     <article
-      onMouseMove={trackSpotlight}
+      onMouseEnter={handleMouseEnter}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={() => {
+        rectRef.current = null;
+      }}
       style={brandStyle(tech.id)}
       className="group relative flex h-full items-center gap-3 overflow-hidden rounded-xl border border-black/12 dark:border-(--border) bg-white dark:bg-(--fill) shadow-[0_1px_2px_rgba(15,23,42,0.06),0_4px_12px_-4px_rgba(15,23,42,0.07)] dark:shadow-none p-3 transition-colors sm:block sm:p-4 duration-200 hover:bg-[#fafafc] dark:hover:bg-(--fill-hover) hover:border-black/22 dark:hover:border-zinc-700"
     >

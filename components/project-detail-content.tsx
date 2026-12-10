@@ -1,15 +1,12 @@
-"use client";
-
 import { CheckCircle2, Cpu, ExternalLink, Layers, Sparkles } from "lucide-react";
 import { ProjectCarousel } from "@/components/project-carousel";
 import type { Project } from "@/data/projects";
 
 interface ProjectDetailContentProps {
   project: Project;
-  showBackLink?: boolean;
 }
 
-export function ProjectDetailContent({ project, showBackLink }: ProjectDetailContentProps) {
+export function ProjectDetailContent({ project }: ProjectDetailContentProps) {
   return (
     <div className="space-y-8">
       {/* ─── Header & Metadata ─── */}

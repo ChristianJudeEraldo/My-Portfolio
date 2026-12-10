@@ -73,7 +73,7 @@ export default async function ProjectPage({
         </Link>
       </div>
 
-      <ProjectDetailContent project={project} showBackLink />
+      <ProjectDetailContent project={project} />
     </article>
   );
 }

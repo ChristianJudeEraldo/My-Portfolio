@@ -1,6 +1,3 @@
-"use client";
-
-import { useState } from "react";
 import Image from "next/image";
 import { 
   GraduationCap, 
@@ -10,77 +7,22 @@ import {
   Globe, 
   GitBranch, 
   MapPin, 
-  Send, 
-  Loader2, 
   ArrowUpRight
 } from "lucide-react";
 import { TechStackSection } from "@/components/tech-stack";
 import { ProjectsSection } from "@/components/projects-section";
 import { CertificatesDeck } from "@/components/certificates-deck";
 import { ExperimentsSection } from "@/components/experiments-section";
-import { sendEmail } from "@/app/actions/sendEmail";
-import { toast } from "sonner";
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { ContactForm } from "@/components/contact-form";
+import { Toaster } from "sonner";
 
 export default function Home() {
-  const [isPending, setIsPending] = useState(false);
-  const [emailError, setEmailError] = useState("");
-
-  const scrollToAnchor = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      const lenis = (window as any).__lenis;
-      if (lenis) {
-        lenis.scrollTo(el, { offset: -24, duration: 1.0 });
-      } else {
-        const top = el.getBoundingClientRect().top + window.scrollY - 24;
-        window.scrollTo({ top, behavior: "smooth" });
-      }
-      if (window.history.pushState) {
-        window.history.pushState(null, "", `#${id}`);
-      }
-    }
-  };
-
-  const validateEmail = (value: string): string => {
-    if (!value.trim()) return "Email is required.";
-    if (!EMAIL_REGEX.test(value.trim())) return "Please enter a valid email address.";
-    return "";
-  };
-
-  async function handleContactSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-
-    const form = e.currentTarget;
-    const formData = new FormData(form);
-    const emailValue = (formData.get("email") as string) ?? "";
-    const error = validateEmail(emailValue);
-    if (error) {
-      setEmailError(error);
-      return;
-    }
-
-    setIsPending(true);
-
-    const result = await sendEmail(formData);
-
-    if (result?.error) {
-      toast.error(result.error);
-    } else {
-      toast.success("Message sent successfully! I will be in touch soon.");
-      setEmailError("");
-      form.reset();
-    }
-
-    setIsPending(false);
-  }
-
   return (
     <div className="space-y-10 sm:space-y-14 pb-14 sm:pb-20">
+      <Toaster position="bottom-right" theme="system" />
       
       {/* ─── SECTION 01: INTRODUCTION & HERO ─── */}
-      <section id="intro" className="animate-fade-up stagger-1 pt-3 sm:pt-6 pb-2">
+      <section id="intro" className="scroll-mt-6 pt-3 sm:pt-6 pb-2">
         <div className="flex flex-col-reverse sm:flex-row gap-5 sm:gap-8 md:gap-10 items-start justify-between">
           <div className="space-y-4 sm:space-y-5 flex-1 min-w-0">
     
@@ -94,13 +36,12 @@ export default function Home() {
             </p>
 
             <div className="flex flex-row items-center gap-2.5 pt-1 sm:pt-2 w-full sm:w-auto">
-              <button
-                type="button"
-                onClick={() => scrollToAnchor("projects")}
+              <a
+                href="#projects"
                 className="apple-button-primary cursor-pointer text-[13px] py-2.5 px-4 justify-center text-center flex-1 sm:flex-initial min-h-11 sm:min-h-0 whitespace-nowrap"
               >
                 Explore Work ↓
-              </button>
+              </a>
               
               <a 
                 href="/resume.pdf" 
@@ -123,7 +64,8 @@ export default function Home() {
                 fill 
                 sizes="(max-width: 640px) 80px, 144px"
                 className="object-cover object-top dark:opacity-0 transition-opacity duration-500"
-                priority 
+                loading="eager"
+                fetchPriority="high"
               />
               <Image 
                 src="/newprofile2.jpg" 
@@ -131,7 +73,8 @@ export default function Home() {
                 fill 
                 sizes="(max-width: 640px) 80px, 144px"
                 className="object-cover object-top opacity-0 dark:opacity-100 transition-opacity duration-500"
-                priority
+                loading="eager"
+                fetchPriority="high"
               />
             </div>
           </div>
@@ -141,7 +84,7 @@ export default function Home() {
       <div className="bryl-hairline animate-fade-up stagger-2" />
 
       {/* ─── SECTION 02: BACKGROUND & CREDENTIALS ─── */}
-      <section id="about" className="animate-fade-up stagger-2 space-y-6">
+      <section id="about" className="scroll-mt-6 animate-fade-up stagger-2 space-y-6">
         <div>
           <p className="bryl-label">Background & Credentials</p>
         </div>
@@ -231,7 +174,7 @@ export default function Home() {
       <div className="bryl-hairline animate-fade-up stagger-3" />
 
       {/* ─── SECTION 03: TECH STACK & TOOLCHAIN ─── */}
-      <section id="skills" className="animate-fade-up stagger-3">
+      <section id="skills" className="scroll-mt-6 animate-fade-up stagger-3">
         <TechStackSection />
       </section>
 
@@ -243,7 +186,7 @@ export default function Home() {
       <div className="bryl-hairline animate-fade-up stagger-5" />
 
       {/* ─── SECTION 05: CERTIFICATES & CREDENTIALS ─── */}
-      <section id="certificates" className="animate-fade-up stagger-5 space-y-4">
+      <section id="certificates" className="scroll-mt-6 animate-fade-up stagger-5 space-y-4">
         <div className="flex items-center justify-between">
           <p className="bryl-label">Certificates</p>
         </div>
@@ -258,7 +201,7 @@ export default function Home() {
       <div className="bryl-hairline animate-fade-up stagger-5" />
 
       {/* ─── SECTION 07: CONTACT & INQUIRIES ─── */}
-      <section id="contact" className="animate-fade-up stagger-5 space-y-6">
+      <section id="contact" className="scroll-mt-6 animate-fade-up stagger-5 space-y-6">
         <div>
           <p className="bryl-label">Contact</p>
           <h2 className="font-sans text-2xl sm:text-3xl font-semibold text-(--ink) mt-1.5">
@@ -327,82 +270,7 @@ export default function Home() {
             </div>
 
             {/* Right Column: Send a Message Form */}
-            <form onSubmit={handleContactSubmit} className="space-y-4 sm:pl-6">
-              
-              <div className="hidden" aria-hidden="true">
-                <input type="text" name="botcheck" tabIndex={-1} autoComplete="off" />
-              </div>
-
-              <div className="space-y-1.5">
-                <label htmlFor="name" className="text-[12px] font-medium text-(--ink-secondary)">
-                  Name
-                </label>
-                <input
-                  id="name"
-                  name="name"
-                  required
-                  maxLength={100}
-                  type="text"
-                  placeholder="Your Name"
-                  className="w-full rounded-xl border border-black/14 dark:border-white/12 bg-[#f4f5f8] dark:bg-white/5 px-3.5 py-2.5 text-base sm:text-[14px] text-(--ink) placeholder:text-(--ink-tertiary) outline-none focus:bg-white dark:focus:bg-[#1c1c1e] focus:border-(--apple-blue) focus:ring-3 focus:ring-(--apple-blue)/15 transition-all"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label htmlFor="email" className="text-[12px] font-medium text-(--ink-secondary)">
-                  Email
-                </label>
-                <input
-                  id="email"
-                  name="email"
-                  required
-                  maxLength={100}
-                  type="email"
-                  placeholder="your.email@example.com"
-                  aria-invalid={!!emailError}
-                  aria-describedby={emailError ? "email-error" : undefined}
-                  onChange={(e) => {
-                    if (emailError) setEmailError(validateEmail(e.target.value));
-                  }}
-                  onBlur={(e) => setEmailError(validateEmail(e.target.value))}
-                  className={`w-full rounded-xl border px-3.5 py-2.5 text-base sm:text-[14px] text-(--ink) placeholder:text-(--ink-tertiary) outline-none focus:bg-white dark:focus:bg-[#1c1c1e] focus:ring-3 transition-all bg-[#f4f5f8] dark:bg-white/5 ${
-                    emailError
-                      ? "border-red-400 dark:border-red-500 focus:border-red-500 focus:ring-red-500/15"
-                      : "border-black/14 dark:border-white/12 focus:border-(--apple-blue) focus:ring-(--apple-blue)/15"
-                  }`}
-                />
-                {emailError && (
-                  <p id="email-error" role="alert" className="flex items-center gap-1.5 text-[11px] font-medium text-red-500 dark:text-red-400 animate-in fade-in slide-in-from-top-1 duration-150">
-                    <span aria-hidden="true">⚠</span>
-                    {emailError}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-1.5">
-                <label htmlFor="message" className="text-[12px] font-medium text-(--ink-secondary)">
-                  Message
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  required
-                  maxLength={5000}
-                  rows={3}
-                  placeholder="Tell me briefly about your project or opportunity."
-                  className="w-full resize-none rounded-xl border border-black/14 dark:border-white/12 bg-[#f4f5f8] dark:bg-white/5 px-3.5 py-2.5 text-base sm:text-[14px] leading-relaxed text-(--ink) placeholder:text-(--ink-tertiary) outline-none focus:bg-white dark:focus:bg-[#1c1c1e] focus:border-(--apple-blue) focus:ring-3 focus:ring-(--apple-blue)/15 transition-all"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={isPending}
-                className="apple-button-primary w-full gap-2 py-3 min-h-11 justify-center text-center disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-              >
-                {isPending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
-                <span>{isPending ? "Sending..." : "Send Message"}</span>
-              </button>
-            </form>
+            <ContactForm />
 
           </div>
         </div>
@@ -413,13 +281,12 @@ export default function Home() {
         <p className="text-[12px] text-(--ink-secondary)">
           &copy; {new Date().getFullYear()} Christian Jude Eraldo &middot; Built with Next.js & React 19
         </p>
-        <button
-          type="button"
-          onClick={() => scrollToAnchor("intro")}
+        <a
+          href="#intro"
           className="text-[12px] font-medium text-(--ink-secondary) hover:text-(--ink) transition-colors cursor-pointer"
         >
           Back to Top ↑
-        </button>
+        </a>
       </footer>
 
     </div>
