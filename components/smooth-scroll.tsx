@@ -36,7 +36,7 @@ export function SmoothScroll() {
       lenisRef.current = lenis
       ;(window as unknown as { __lenis?: Lenis }).__lenis = lenis
 
-      const raf = (time: number) => {
+      const raf = (time: number)  => {
         if (document.visibilityState === "hidden") {
           rafId = null
           return

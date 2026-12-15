@@ -186,8 +186,8 @@ function SidebarContent({
           collapsed ? "justify-center w-10 h-10 mx-auto" : "justify-between gap-2.5 px-2.5 py-2"
         } ${
           isActive
-            ? "bg-black/[0.08] ring-1 ring-inset ring-black/12 dark:ring-0 dark:bg-white/8 text-(--ink) dark:text-white font-semibold"
-            : "text-(--ink-secondary) dark:text-[#c7c7cc] hover:text-(--ink) dark:hover:text-white hover:bg-black/[0.05] dark:hover:bg-white/5 font-medium"
+            ? "bg-black/8 ring-1 ring-inset ring-black/12 dark:ring-0 dark:bg-white/8 text-(--ink) dark:text-white font-semibold"
+            : "text-(--ink-secondary) dark:text-[#c7c7cc] hover:text-(--ink) dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 font-medium"
         }`}
       >
         <span className="flex items-center gap-3 min-w-0">
@@ -380,6 +380,13 @@ export function SiteHeader({ counts }: { counts: NavCounts }) {
     [counts.certificates, counts.experiments],
   )
 
+  const resolvedActiveSection =
+    pathname === "/"
+      ? activeSection
+      : pathname.startsWith("/projects")
+        ? "projects"
+        : ""
+
   // Track active section via cached elements & rAF-throttled scroll position (only on home route)
   useEffect(() => {
     if (pathname !== "/") return
@@ -394,10 +401,24 @@ export function SiteHeader({ counts }: { counts: NavCounts }) {
     let rafId: number | null = null
 
     const computeActive = () => {
-      const scrollPosition = window.scrollY + 180
-      for (let i = sections.length - 1; i >= 0; i--) {
-        if (scrollPosition >= sections[i].el.offsetTop) {
-          setActiveSection(sections[i].id)
+      if (window.location.pathname !== "/") return
+
+      const connectedSections = sections.filter(({ el }) => el.isConnected)
+      if (connectedSections.length === 0) return
+
+      const viewportHeight = document.documentElement.clientHeight || window.innerHeight
+      const scrollY = window.scrollY || document.documentElement.scrollTop || 0
+      const maxScrollY = Math.max(0, document.documentElement.scrollHeight - viewportHeight)
+
+      if (maxScrollY > 0 && scrollY >= maxScrollY - 80) {
+        setActiveSection(connectedSections[connectedSections.length - 1].id)
+        return
+      }
+
+      const threshold = Math.min(Math.max(180, viewportHeight * 0.25), 260)
+      for (let i = connectedSections.length - 1; i >= 0; i--) {
+        if (connectedSections[i].el.getBoundingClientRect().top <= threshold) {
+          setActiveSection(connectedSections[i].id)
           return
         }
       }
@@ -413,10 +434,12 @@ export function SiteHeader({ counts }: { counts: NavCounts }) {
     }
 
     window.addEventListener("scroll", handleScroll, { passive: true })
+    window.addEventListener("resize", handleScroll, { passive: true })
     computeActive()
 
     return () => {
       window.removeEventListener("scroll", handleScroll)
+      window.removeEventListener("resize", handleScroll)
       if (rafId !== null) cancelAnimationFrame(rafId)
     }
   }, [pathname])
@@ -543,7 +566,7 @@ export function SiteHeader({ counts }: { counts: NavCounts }) {
           >
             <SidebarContent
               collapsed={false}
-              activeSection={activeSection}
+              activeSection={resolvedActiveSection}
               primaryNavItems={primaryNavItems}
               exploreNavItems={exploreNavItems}
               isMobileDrawer={true}
@@ -573,7 +596,7 @@ export function SiteHeader({ counts }: { counts: NavCounts }) {
       >
         <SidebarContent
           collapsed={isCollapsed}
-          activeSection={activeSection}
+          activeSection={resolvedActiveSection}
           primaryNavItems={primaryNavItems}
           exploreNavItems={exploreNavItems}
           onToggleCollapse={() => setIsCollapsed((prev) => !prev)}
