@@ -32,6 +32,10 @@
   --btn-primary-ink: #ffffff;
   --progress-track: rgba(0, 0, 0, 0.06);
   --progress-fill: #18181b;
+
+  /* Tailless dart/chevron cursor (hotspot at tip: 3, 2) */
+  --cursor-dart: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M3%202L7.3%2019.3L10.8%2010.6L19.7%208.1Z'%20fill='%2318181b'/%3E%3C/svg%3E") 3 2, default;
+  --cursor-dart-pointer: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M3%202L7.3%2019.3L10.8%2010.6L19.7%208.1Z'%20fill='%230071e3'/%3E%3C/svg%3E") 3 2, pointer;
   
   color-scheme: light;
 }
@@ -59,6 +63,10 @@
   --btn-primary-ink: #09090b;
   --progress-track: rgba(255, 255, 255, 0.08);
   --progress-fill: #f5f5f7;
+
+  /* Tailless dart/chevron cursor — dark theme */
+  --cursor-dart: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M3%202L7.3%2019.3L10.8%2010.6L19.7%208.1Z'%20fill='%23f5f5f7'%20stroke='%2309090b'%20stroke-width='2.4'%20stroke-linejoin='round'%20paint-order='stroke'/%3E%3C/svg%3E") 3 2, default;
+  --cursor-dart-pointer: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M3%202L7.3%2019.3L10.8%2010.6L19.7%208.1Z'%20fill='%232997ff'%20stroke='%2309090b'%20stroke-width='2.4'%20stroke-linejoin='round'%20paint-order='stroke'/%3E%3C/svg%3E") 3 2, pointer;
 
   color-scheme: dark;
 }
@@ -649,7 +657,59 @@ dialog.video-theater-dialog::backdrop {
   overscroll-behavior: contain;
 }
 
-/* ─── Pointer Click Micro-Animation ─── */
+/* ─── Custom Tailless Dart / Chevron Cursor ─── */
+@media (pointer: fine) and (forced-colors: none) {
+  html,
+  body {
+    cursor: var(--cursor-dart);
+  }
+
+  :is(
+    a[href],
+    button,
+    summary,
+    [role="button"],
+    [role="tab"],
+    label[for],
+    select,
+    .cursor-pointer,
+    .apple-button-primary,
+    .apple-button-secondary,
+    .deck-card.is-left,
+    .deck-card.is-right
+  ):not(:disabled, [aria-disabled="true"], .cursor-zoom-in, .cursor-not-allowed, .cursor-default) {
+    cursor: var(--cursor-dart-pointer);
+  }
+
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="reset"], [type="range"], [type="color"], [type="file"]),
+    textarea,
+    [contenteditable="true"]
+  ):not(:disabled) {
+    cursor: text;
+  }
+
+  :is(
+    input[type="checkbox"],
+    input[type="radio"],
+    input[type="submit"],
+    input[type="button"],
+    input[type="reset"],
+    input[type="file"]
+  ):not(:disabled) {
+    cursor: var(--cursor-dart-pointer);
+  }
+
+  :is(:disabled, [aria-disabled="true"], .cursor-not-allowed) {
+    cursor: not-allowed;
+  }
+
+  .cursor-default {
+    cursor: var(--cursor-dart);
+  }
+}
+
+/* ─── Pointer Click Micro-Animation (Dart Wake) ─── */
 .pointer-click-layer {
   position: fixed;
   inset: 0;
@@ -664,66 +724,84 @@ dialog.video-theater-dialog::backdrop {
   left: 0;
   width: 0;
   height: 0;
-  color: #000000;
-  --ring-opacity: 0.85;
-  --spark-opacity: 0.92;
+  --wake-ring-color: #18181b;
+  --wake-streak-color: #18181b;
+  --wake-center-color: #18181b;
+  --wake-halo: rgba(255, 255, 255, 0.7);
+  --ring-opacity: 0.9;
+  --streak-opacity: 0.94;
   pointer-events: none;
   will-change: transform;
 }
 
 .dark .pointer-click-burst {
-  color: #ffffff;
+  --wake-ring-color: #f5f5f7;
+  --wake-streak-color: #f5f5f7;
+  --wake-center-color: #f5f5f7;
+  --wake-halo: rgba(9, 9, 11, 0.7);
 }
 
 .pointer-click-burst.is-accent {
-  --ring-opacity: 0.95;
-  --spark-opacity: 1;
+  --wake-ring-color: var(--apple-blue);
+  --wake-center-color: var(--apple-blue);
+  --ring-opacity: 0.98;
+  --streak-opacity: 1;
 }
 
 .pointer-click-ring {
   position: absolute;
-  top: -18px;
-  left: -18px;
-  width: 36px;
-  height: 36px;
+  top: -14px;
+  left: -14px;
+  width: 28px;
+  height: 28px;
   border-radius: 9999px;
-  border: 2px solid currentColor;
+  border: 2px solid var(--wake-ring-color);
+  box-shadow: 0 0 0 1px var(--wake-halo);
   opacity: 0;
   will-change: transform, opacity;
-  animation: pointerClickRing 440ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: pointerWakeRing 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.pointer-click-spark {
+.pointer-click-streak {
   position: absolute;
-  top: -3.5px;
+  top: -5px;
   left: -1px;
   width: 2px;
-  height: 7px;
+  height: 10px;
   border-radius: 9999px;
-  background-color: currentColor;
+  background-color: var(--wake-streak-color);
+  box-shadow: 0 0 0 0.75px var(--wake-halo);
   opacity: 0;
   will-change: transform, opacity;
-  animation: pointerClickSpark 400ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: pointerWakeStreak 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-@keyframes pointerClickRing {
+.pointer-click-streak.is-center {
+  top: -5.5px;
+  left: -1.25px;
+  width: 2.5px;
+  height: 11px;
+  background-color: var(--wake-center-color);
+}
+
+@keyframes pointerWakeRing {
   0% {
-    transform: scale(0.22);
-    opacity: var(--ring-opacity, 0.85);
+    transform: scale(0.24);
+    opacity: var(--ring-opacity, 0.9);
   }
   100% {
-    transform: scale(1);
+    transform: scale(1.08);
     opacity: 0;
   }
 }
 
-@keyframes pointerClickSpark {
+@keyframes pointerWakeStreak {
   0% {
-    transform: rotate(var(--spark-angle)) translateY(-6px) scaleY(0.9);
-    opacity: var(--spark-opacity, 0.92);
+    transform: rotate(var(--wake-angle)) translateY(-6px) scaleY(0.9);
+    opacity: var(--streak-opacity, 0.94);
   }
   100% {
-    transform: rotate(var(--spark-angle)) translateY(-22px) scaleY(0.25);
+    transform: rotate(var(--wake-angle)) translateY(-26px) scaleY(0.3);
     opacity: 0;
   }
 }

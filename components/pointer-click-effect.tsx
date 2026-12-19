@@ -6,8 +6,8 @@ const INTERACTIVE_SELECTOR =
   'a[href], button:not([disabled]), [role="button"], [role="tab"], summary, label, input, select, textarea, .deck-card'
 
 const MAX_ACTIVE_BURSTS = 12
-const BURST_LIFETIME_MS = 500
-const SPARK_COUNT = 6
+const BURST_LIFETIME_MS = 460
+const WAKE_ANGLES = [112, 138, 164] as const
 
 export function PointerClickEffect() {
   const layerRef = useRef<HTMLDivElement>(null)
@@ -43,13 +43,15 @@ export function PointerClickEffect() {
       ring.className = "pointer-click-ring"
       burst.appendChild(ring)
 
-      const baseAngle = Math.random() * 60
-      for (let i = 0; i < SPARK_COUNT; i++) {
-        const spark = document.createElement("span")
-        spark.className = "pointer-click-spark"
-        spark.style.setProperty("--spark-angle", `${baseAngle + i * 60}deg`)
-        burst.appendChild(spark)
-      }
+      WAKE_ANGLES.forEach((angle, index) => {
+        const streak = document.createElement("span")
+        streak.className =
+          index === 1
+            ? "pointer-click-streak is-center"
+            : "pointer-click-streak"
+        streak.style.setProperty("--wake-angle", `${angle}deg`)
+        burst.appendChild(streak)
+      })
 
       layer.appendChild(burst)
 
