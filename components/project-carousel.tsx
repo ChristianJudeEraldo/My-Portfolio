@@ -92,7 +92,10 @@ export function ProjectCarousel({ images, title }: ProjectCarouselProps) {
 
         {/* Counter Pill */}
         {count > 1 && (
-          <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md text-white text-[11px] font-medium tracking-wide flex items-center gap-1.5 shadow-sm z-10">
+          <div
+            data-cursor-surface="dark"
+            className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md text-white text-[11px] font-medium tracking-wide flex items-center gap-1.5 shadow-sm z-10"
+          >
             <ImageIcon size={12} className="opacity-80" />
             <span>
               {currentIndex + 1} / {count}

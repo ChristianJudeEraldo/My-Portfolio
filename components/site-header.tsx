@@ -553,6 +553,7 @@ export function SiteHeader({ counts }: { counts: NavCounts }) {
           <div
             className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
             onClick={() => setIsMobileMenuOpen(false)}
+            data-cursor-surface="dark"
             aria-hidden="true"
           />
 

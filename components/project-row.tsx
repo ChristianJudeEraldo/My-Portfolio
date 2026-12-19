@@ -171,6 +171,7 @@ export function ProjectRow({ project }: ProjectRowProps) {
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-cursor-surface="light"
                 className="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full bg-white text-black hover:bg-neutral-200 transition-colors"
               >
                 <span>Live Demo</span>

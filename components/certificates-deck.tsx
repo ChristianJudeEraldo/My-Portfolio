@@ -146,6 +146,7 @@ export function CertificatesDeck() {
                 href={activeCert.verificationUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-cursor-surface="invert"
                 className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold text-white bg-black dark:bg-white dark:text-black hover:opacity-90 active:scale-95 transition-all shadow-xs w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--apple-blue)"
               >
                 <span>Verify Credential</span>
@@ -163,6 +164,7 @@ export function CertificatesDeck() {
               type="button"
               onClick={() => setActiveIndex(index)}
               aria-label={`Go to certificate ${index + 1}`}
+              data-cursor-surface={index === activeIndex ? "invert" : undefined}
               className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
                 index === activeIndex
                   ? "w-7 bg-(--ink)"

@@ -140,6 +140,7 @@ export function ProjectsSection() {
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    data-cursor-surface="invert"
                     className="deck-action-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold text-white bg-black dark:bg-white dark:text-black hover:opacity-90 active:scale-95 transition-all shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--apple-blue)"
                     onClick={(e) => e.stopPropagation()}
                   >
@@ -182,6 +183,7 @@ export function ProjectsSection() {
               type="button"
               onClick={() => activateCard(idx)}
               aria-label={`Switch to ${p.title}`}
+              data-cursor-surface={idx === centerIndex ? "invert" : undefined}
               className={`h-1.5 rounded-full transition-all cursor-pointer ${
                 idx === centerIndex
                   ? "w-6 bg-(--ink)"

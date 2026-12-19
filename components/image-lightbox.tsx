@@ -61,6 +61,7 @@ export function ImageLightbox({
       role="dialog"
       aria-modal="true"
       aria-label={`${title} screenshot full view`}
+      data-cursor-surface="dark"
       className="fixed inset-0 z-100 h-screen w-screen flex flex-col justify-between overflow-hidden p-3 sm:p-6 bg-black/95 backdrop-blur-2xl select-none"
       onClick={onClose}
     >

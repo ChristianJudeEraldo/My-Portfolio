@@ -33,9 +33,14 @@
   --progress-track: rgba(0, 0, 0, 0.06);
   --progress-fill: #18181b;
 
-  /* Tailless dart/chevron cursor (hotspot at tip: 3, 2) */
-  --cursor-dart: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M3%202L7.3%2019.3L10.8%2010.6L19.7%208.1Z'%20fill='%2318181b'/%3E%3C/svg%3E") 3 2, default;
-  --cursor-dart-pointer: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M3%202L7.3%2019.3L10.8%2010.6L19.7%208.1Z'%20fill='%230071e3'/%3E%3C/svg%3E") 3 2, pointer;
+  /* Tailless dart/chevron cursor — monochrome black & white (hotspot at tip: 3, 2) */
+  --cursor-dart-black: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M3%202L7.3%2019.3L10.8%2010.6L19.7%208.1Z'%20fill='%23000000'/%3E%3C/svg%3E") 3 2, default;
+  --cursor-dart-black-pointer: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M3%202L7.3%2019.3L10.8%2010.6L19.7%208.1Z'%20fill='%23000000'/%3E%3C/svg%3E") 3 2, pointer;
+  --cursor-dart-white: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M3%202L7.3%2019.3L10.8%2010.6L19.7%208.1Z'%20fill='%23ffffff'%20stroke='%23000000'%20stroke-width='1.8'%20stroke-linejoin='round'%20paint-order='stroke'/%3E%3C/svg%3E") 3 2, default;
+  --cursor-dart-white-pointer: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M3%202L7.3%2019.3L10.8%2010.6L19.7%208.1Z'%20fill='%23ffffff'%20stroke='%23000000'%20stroke-width='1.8'%20stroke-linejoin='round'%20paint-order='stroke'/%3E%3C/svg%3E") 3 2, pointer;
+
+  --cursor-dart: var(--cursor-dart-black);
+  --cursor-dart-pointer: var(--cursor-dart-black-pointer);
   
   color-scheme: light;
 }
@@ -64,9 +69,9 @@
   --progress-track: rgba(255, 255, 255, 0.08);
   --progress-fill: #f5f5f7;
 
-  /* Tailless dart/chevron cursor — dark theme */
-  --cursor-dart: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M3%202L7.3%2019.3L10.8%2010.6L19.7%208.1Z'%20fill='%23f5f5f7'%20stroke='%2309090b'%20stroke-width='2.4'%20stroke-linejoin='round'%20paint-order='stroke'/%3E%3C/svg%3E") 3 2, default;
-  --cursor-dart-pointer: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M3%202L7.3%2019.3L10.8%2010.6L19.7%208.1Z'%20fill='%232997ff'%20stroke='%2309090b'%20stroke-width='2.4'%20stroke-linejoin='round'%20paint-order='stroke'/%3E%3C/svg%3E") 3 2, pointer;
+  /* Tailless dart/chevron cursor — dark theme (white on dark surfaces) */
+  --cursor-dart: var(--cursor-dart-white);
+  --cursor-dart-pointer: var(--cursor-dart-white-pointer);
 
   color-scheme: dark;
 }
@@ -664,6 +669,36 @@ dialog.video-theater-dialog::backdrop {
     cursor: var(--cursor-dart);
   }
 
+  /* Always-dark surfaces -> white cursor in both themes */
+  :is([data-cursor-surface="dark"], dialog.video-theater-dialog) {
+    --cursor-dart: var(--cursor-dart-white);
+    --cursor-dart-pointer: var(--cursor-dart-white-pointer);
+    cursor: var(--cursor-dart);
+  }
+
+  dialog.video-theater-dialog::backdrop {
+    cursor: var(--cursor-dart-white);
+  }
+
+  /* Always-light surfaces -> black cursor in both themes */
+  [data-cursor-surface="light"] {
+    --cursor-dart: var(--cursor-dart-black);
+    --cursor-dart-pointer: var(--cursor-dart-black-pointer);
+    cursor: var(--cursor-dart);
+  }
+
+  /* Theme-inverting surfaces (black in light mode -> white cursor; white in dark mode -> black cursor) */
+  :is(.apple-button-primary, [data-cursor-surface="invert"]) {
+    --cursor-dart: var(--cursor-dart-white);
+    --cursor-dart-pointer: var(--cursor-dart-white-pointer);
+    cursor: var(--cursor-dart);
+  }
+
+  .dark :is(.apple-button-primary, [data-cursor-surface="invert"]) {
+    --cursor-dart: var(--cursor-dart-black);
+    --cursor-dart-pointer: var(--cursor-dart-black-pointer);
+  }
+
   :is(
     a[href],
     button,
@@ -724,10 +759,10 @@ dialog.video-theater-dialog::backdrop {
   left: 0;
   width: 0;
   height: 0;
-  --wake-ring-color: #18181b;
-  --wake-streak-color: #18181b;
-  --wake-center-color: #18181b;
-  --wake-halo: rgba(255, 255, 255, 0.7);
+  --wake-ring-color: #000000;
+  --wake-streak-color: #000000;
+  --wake-center-color: #000000;
+  --wake-halo: rgba(255, 255, 255, 0.72);
   --ring-opacity: 0.9;
   --streak-opacity: 0.94;
   pointer-events: none;
@@ -735,15 +770,27 @@ dialog.video-theater-dialog::backdrop {
 }
 
 .dark .pointer-click-burst {
-  --wake-ring-color: #f5f5f7;
-  --wake-streak-color: #f5f5f7;
-  --wake-center-color: #f5f5f7;
-  --wake-halo: rgba(9, 9, 11, 0.7);
+  --wake-ring-color: #ffffff;
+  --wake-streak-color: #ffffff;
+  --wake-center-color: #ffffff;
+  --wake-halo: rgba(0, 0, 0, 0.72);
+}
+
+.pointer-click-burst.is-on-dark {
+  --wake-ring-color: #ffffff;
+  --wake-streak-color: #ffffff;
+  --wake-center-color: #ffffff;
+  --wake-halo: rgba(0, 0, 0, 0.72);
+}
+
+.pointer-click-burst.is-on-light {
+  --wake-ring-color: #000000;
+  --wake-streak-color: #000000;
+  --wake-center-color: #000000;
+  --wake-halo: rgba(255, 255, 255, 0.72);
 }
 
 .pointer-click-burst.is-accent {
-  --wake-ring-color: var(--apple-blue);
-  --wake-center-color: var(--apple-blue);
   --ring-opacity: 0.98;
   --streak-opacity: 1;
 }

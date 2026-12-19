@@ -5,6 +5,9 @@ import { useEffect, useRef } from "react"
 const INTERACTIVE_SELECTOR =
   'a[href], button:not([disabled]), [role="button"], [role="tab"], summary, label, input, select, textarea, .deck-card'
 
+const SURFACE_SELECTOR =
+  '[data-cursor-surface], .apple-button-primary, dialog.video-theater-dialog'
+
 const MAX_ACTIVE_BURSTS = 12
 const BURST_LIFETIME_MS = 460
 const WAKE_ANGLES = [112, 138, 164] as const
@@ -33,10 +36,23 @@ export function PointerClickEffect() {
       const target = e.target as Element | null
       const isInteractive = Boolean(target?.closest?.(INTERACTIVE_SELECTOR))
 
+      let surfaceClass = ""
+      const surfaceEl = target?.closest?.(SURFACE_SELECTOR)
+      if (surfaceEl) {
+        const explicit = surfaceEl.getAttribute("data-cursor-surface")
+        if (explicit === "dark" || (!explicit && surfaceEl.matches("dialog.video-theater-dialog"))) {
+          surfaceClass = " is-on-dark"
+        } else if (explicit === "light") {
+          surfaceClass = " is-on-light"
+        } else {
+          surfaceClass = document.documentElement.classList.contains("dark")
+            ? " is-on-light"
+            : " is-on-dark"
+        }
+      }
+
       const burst = document.createElement("span")
-      burst.className = isInteractive
-        ? "pointer-click-burst is-accent"
-        : "pointer-click-burst"
+      burst.className = `pointer-click-burst${isInteractive ? " is-accent" : ""}${surfaceClass}`
       burst.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`
 
       const ring = document.createElement("span")

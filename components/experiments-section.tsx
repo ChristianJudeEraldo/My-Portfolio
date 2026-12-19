@@ -170,7 +170,11 @@ function ExperimentCard({ experiment }: { experiment: Experiment }) {
         </div>
 
         {/* Pure 16:9 Cinema Stage (zero corner overlays during playback) */}
-        <div className="relative w-full aspect-video bg-[#0a0a0c] overflow-hidden" data-sound-silent>
+        <div
+          className="relative w-full aspect-video bg-[#0a0a0c] overflow-hidden"
+          data-sound-silent
+          data-cursor-surface="dark"
+        >
           <video
             ref={inlineVideoRef}
             width={experiment.specs.width}
@@ -294,6 +298,7 @@ function ExperimentCard({ experiment }: { experiment: Experiment }) {
         {...({ closedby: "any" } as Record<string, string>)}
         aria-labelledby={theaterTitleId}
         data-lenis-prevent
+        data-cursor-surface="dark"
         onClose={handleTheaterClosed}
         className="video-theater-dialog w-[min(94vw,1360px)] max-w-none max-h-[92dvh] m-auto p-0 rounded-2xl border border-white/12 bg-[#0c0c0e] text-white shadow-2xl overflow-hidden"
       >
