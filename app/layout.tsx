@@ -166,7 +166,7 @@ export default function RootLayout({
                 }}
               />
               <main className="flex-1 w-full min-w-0">
-                <div className="mx-auto w-full max-w-3xl px-4 py-6 md:px-8 md:py-10">
+                <div className="mx-auto w-full max-w-3xl px-4 pt-6 pb-28 md:px-8 md:pt-10 lg:py-10">
                   {children}
                 </div>
               </main>

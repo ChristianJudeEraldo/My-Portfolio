@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Layers, ChevronLeft, ChevronRight } from "lucide-react";
@@ -18,13 +18,35 @@ function LaurelIcon({ className = "h-3.75 w-auto shrink-0" }: { className?: stri
 
 export function ProjectsSection() {
   const [centerIndex, setCenterIndex] = useState(0);
-  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const deckRef = useRef<HTMLDivElement | null>(null);
+  const didDragRef = useRef(false);
+  const dragRef = useRef<{
+    active: boolean;
+    pointerId: number;
+    startX: number;
+    startY: number;
+    startTime: number;
+    axis: "none" | "x" | "y";
+    captured: boolean;
+  }>({
+    active: false,
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+    startTime: 0,
+    axis: "none",
+    captured: false,
+  });
 
   const total = projects.length;
   const leftIndex = (centerIndex - 1 + total) % total;
   const rightIndex = (centerIndex + 1) % total;
 
   const activateCard = (index: number) => {
+    if (didDragRef.current) {
+      didDragRef.current = false;
+      return;
+    }
     if (index === centerIndex) return;
     setCenterIndex(index);
   };
@@ -37,20 +59,130 @@ export function ProjectsSection() {
     setCenterIndex((prev) => (prev + 1) % total);
   };
 
-  const handleTouchStart = (e: React.TouchEvent) => {
-    setTouchStart(e.targetTouches[0].clientX);
+  const resetDragStyles = () => {
+    const el = deckRef.current;
+    if (!el) return;
+    el.classList.remove("is-dragging");
+    el.style.removeProperty("--drag-x");
+    el.style.removeProperty("--drag-rot");
+    el.style.removeProperty("--peek-left-x");
+    el.style.removeProperty("--peek-left-y");
+    el.style.removeProperty("--peek-left-rot");
+    el.style.removeProperty("--peek-left-scale");
+    el.style.removeProperty("--peek-right-x");
+    el.style.removeProperty("--peek-right-y");
+    el.style.removeProperty("--peek-right-rot");
+    el.style.removeProperty("--peek-right-scale");
   };
 
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStart === null) return;
-    const touchEnd = e.changedTouches[0].clientX;
-    const diff = touchStart - touchEnd;
-    if (diff > 45) {
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (typeof window === "undefined" || window.innerWidth >= 1024) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if ((e.target as HTMLElement).closest("a, button.deck-action-btn")) return;
+
+    didDragRef.current = false;
+    dragRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      startTime: performance.now(),
+      axis: "none",
+      captured: false,
+    };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag.active || drag.pointerId !== e.pointerId) return;
+
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+
+    if (drag.axis === "none") {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dx) > Math.abs(dy) * 1.2) {
+        drag.axis = "x";
+        didDragRef.current = true;
+        if (!drag.captured) {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          drag.captured = true;
+        }
+        deckRef.current?.classList.add("is-dragging");
+      } else {
+        drag.axis = "y";
+        drag.active = false;
+        return;
+      }
+    }
+
+    if (drag.axis !== "x") return;
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) return;
+
+    const el = deckRef.current;
+    if (!el) return;
+
+    const clampedX = Math.max(-140, Math.min(140, dx));
+    const rot = Math.max(-6, Math.min(6, clampedX * 0.035));
+    const progress = Math.min(1, Math.abs(clampedX) / 110);
+
+    el.style.setProperty("--drag-x", `${clampedX}px`);
+    el.style.setProperty("--drag-rot", `${rot}deg`);
+
+    if (clampedX < 0) {
+      // Dragging left -> reveal right card
+      el.style.setProperty("--peek-right-x", `${-progress * 18}px`);
+      el.style.setProperty("--peek-right-y", `${progress * 10}px`);
+      el.style.setProperty("--peek-right-rot", `${-progress * 7}deg`);
+      el.style.setProperty("--peek-right-scale", `${progress * 0.07}`);
+      el.style.removeProperty("--peek-left-x");
+      el.style.removeProperty("--peek-left-y");
+      el.style.removeProperty("--peek-left-rot");
+      el.style.removeProperty("--peek-left-scale");
+    } else {
+      // Dragging right -> reveal left card
+      el.style.setProperty("--peek-left-x", `${progress * 18}px`);
+      el.style.setProperty("--peek-left-y", `${progress * 10}px`);
+      el.style.setProperty("--peek-left-rot", `${progress * 7}deg`);
+      el.style.setProperty("--peek-left-scale", `${progress * 0.07}`);
+      el.style.removeProperty("--peek-right-x");
+      el.style.removeProperty("--peek-right-y");
+      el.style.removeProperty("--peek-right-rot");
+      el.style.removeProperty("--peek-right-scale");
+    }
+  };
+
+  const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag.active || drag.pointerId !== e.pointerId) return;
+
+    const dx = e.clientX - drag.startX;
+    const elapsed = Math.max(1, performance.now() - drag.startTime);
+    const velocity = dx / elapsed;
+    const wasHorizontal = drag.axis === "x";
+
+    if (drag.captured && e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+
+    drag.active = false;
+    drag.axis = "none";
+    drag.captured = false;
+    resetDragStyles();
+
+    if (!wasHorizontal) return;
+
+    if (dx < -56 || velocity < -0.35) {
       handleNext();
-    } else if (diff < -45) {
+    } else if (dx > 56 || velocity > 0.35) {
       handlePrev();
     }
-    setTouchStart(null);
+
+    window.setTimeout(() => {
+      didDragRef.current = false;
+    }, 0);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent, index: number) => {
@@ -71,14 +203,20 @@ export function ProjectsSection() {
       {/* ─── Header matching Tech Stack section font & style ─── */}
       <div className="flex items-center justify-between">
         <p className="bryl-label">Projects</p>
+        <span className="lg:hidden font-mono text-[10.5px] tabular-nums text-(--ink-tertiary)">
+          {centerIndex + 1} / {total} · Swipe
+        </span>
       </div>
 
       {/* ─── Spotlight Card Deck (3D Fanned Cards) ─── */}
       <div
+        ref={deckRef}
         className="deck"
         data-deck
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerEnd}
+        onPointerCancel={handlePointerEnd}
       >
         {projects.map((project, index) => {
           const isCenter = index === centerIndex;
@@ -141,7 +279,7 @@ export function ProjectsSection() {
                     target="_blank"
                     rel="noopener noreferrer"
                     data-cursor-surface="invert"
-                    className="deck-action-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold text-white bg-black dark:bg-white dark:text-black hover:opacity-90 active:scale-95 transition-all shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--apple-blue)"
+                    className="deck-action-btn inline-flex items-center gap-1.5 min-h-10 lg:min-h-0 px-3 py-1.5 rounded-lg text-[12px] font-semibold text-white bg-black dark:bg-white dark:text-black hover:opacity-90 active:scale-95 transition-all shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--apple-blue)"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -152,7 +290,7 @@ export function ProjectsSection() {
 
                 <Link
                   href={`/projects/${project.slug}`}
-                  className="deck-action-btn group/link inline-flex items-center gap-1.5 py-1.5 text-[12px] font-medium text-(--ink-secondary) hover:text-(--ink) transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--apple-blue) rounded-md"
+                  className="deck-action-btn group/link inline-flex items-center gap-1.5 min-h-10 lg:min-h-0 py-1.5 text-[12px] font-medium text-(--ink-secondary) hover:text-(--ink) transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--apple-blue) rounded-md"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <Layers size={13} strokeWidth={2} />
@@ -171,7 +309,7 @@ export function ProjectsSection() {
           type="button"
           onClick={handlePrev}
           aria-label="Previous project"
-          className="w-7 h-7 rounded-full border border-black/14 dark:border-white/10 bg-white dark:bg-white/6 hover:bg-[#f2f3f7] dark:hover:bg-white/12 text-(--ink-secondary) hover:text-(--ink) flex items-center justify-center shadow-xs dark:shadow-none transition-all cursor-pointer"
+          className="w-10 h-10 lg:w-7 lg:h-7 rounded-full border border-black/14 dark:border-white/10 bg-white dark:bg-white/6 hover:bg-[#f2f3f7] dark:hover:bg-white/12 text-(--ink-secondary) hover:text-(--ink) flex items-center justify-center shadow-xs dark:shadow-none active:scale-95 transition-all cursor-pointer"
         >
           <ChevronLeft size={14} />
         </button>
@@ -197,7 +335,7 @@ export function ProjectsSection() {
           type="button"
           onClick={handleNext}
           aria-label="Next project"
-          className="w-7 h-7 rounded-full border border-black/14 dark:border-white/10 bg-white dark:bg-white/6 hover:bg-[#f2f3f7] dark:hover:bg-white/12 text-(--ink-secondary) hover:text-(--ink) flex items-center justify-center shadow-xs dark:shadow-none transition-all cursor-pointer"
+          className="w-10 h-10 lg:w-7 lg:h-7 rounded-full border border-black/14 dark:border-white/10 bg-white dark:bg-white/6 hover:bg-[#f2f3f7] dark:hover:bg-white/12 text-(--ink-secondary) hover:text-(--ink) flex items-center justify-center shadow-xs dark:shadow-none active:scale-95 transition-all cursor-pointer"
         >
           <ChevronRight size={14} />
         </button>

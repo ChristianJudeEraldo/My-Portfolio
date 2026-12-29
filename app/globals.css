@@ -852,3 +852,92 @@ dialog.video-theater-dialog::backdrop {
     opacity: 0;
   }
 }
+
+/* ─── Mobile & Tablet Native-Feel Enhancements (< 1024px only; desktop untouched) ─── */
+
+/* Restrained spring easing with cubic-bezier fallback */
+.mobile-spring {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-timing-function: linear(
+    0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%,
+    1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%,
+    1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%,
+    0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1
+  );
+}
+
+/* Native top-layer swipe-to-dismiss bottom sheet dialog */
+dialog.mobile-sheet-dialog {
+  position: fixed;
+  inset: auto 0 0 0;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 32rem;
+  max-height: 85dvh;
+  border-radius: 24px 24px 0 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+}
+
+dialog.mobile-sheet-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.mobile-sheet-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.mobile-sheet-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transition: opacity 220ms ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.mobile-sheet-dialog[open] {
+    animation: mobileSheetIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes mobileSheetIn {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Mobile & tablet direct-tracking swipe overrides for Projects Deck */
+@media (max-width: 1023px) {
+  .deck {
+    touch-action: pan-y;
+  }
+
+  .deck-card.is-center {
+    transform: translateX(var(--drag-x, 0px)) translateY(0) rotate(var(--drag-rot, 0deg)) scale(1);
+  }
+
+  .deck-card.is-left {
+    transform: translateX(calc(-40% + var(--peek-left-x, 0px))) translateY(calc(14px - var(--peek-left-y, 0px))) rotate(calc(-16deg + var(--peek-left-rot, 0deg))) scale(calc(0.88 + var(--peek-left-scale, 0)));
+  }
+
+  .deck-card.is-right {
+    transform: translateX(calc(40% + var(--peek-right-x, 0px))) translateY(calc(14px - var(--peek-right-y, 0px))) rotate(calc(16deg + var(--peek-right-rot, 0deg))) scale(calc(0.88 + var(--peek-right-scale, 0)));
+  }
+
+  .deck.is-dragging .deck-card {
+    transition: none !important;
+  }
+
+  /* Keep Sonner toasts clear of the floating bottom dock */
+  [data-sonner-toaster] {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}

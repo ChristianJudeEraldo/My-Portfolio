@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { 
   Award, 
   ChevronLeft, 
@@ -17,7 +17,26 @@ import { certificates } from "@/data/certificates";
 export function CertificatesDeck() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [dragX, setDragX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const dragRef = useRef<{
+    active: boolean;
+    pointerId: number;
+    startX: number;
+    startY: number;
+    startTime: number;
+    axis: "none" | "x" | "y";
+    captured: boolean;
+  }>({
+    active: false,
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+    startTime: 0,
+    axis: "none",
+    captured: false,
+  });
 
   const activeCert = certificates[activeIndex];
 
@@ -43,32 +62,100 @@ export function CertificatesDeck() {
     }
   };
 
-  // Touch swipe support for mobile
-  const handleTouchStart = (e: React.TouchEvent) => {
-    setTouchStart(e.targetTouches[0].clientX);
+  // Axis-locked pointer drag tracking for mobile & tablet (< 1024px)
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (typeof window === "undefined" || window.innerWidth >= 1024) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if ((e.target as HTMLElement).closest("a, button")) return;
+
+    dragRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      startTime: performance.now(),
+      axis: "none",
+      captured: false,
+    };
   };
 
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStart === null) return;
-    const touchEnd = e.changedTouches[0].clientX;
-    const distance = touchStart - touchEnd;
-    if (distance > 45) {
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag.active || drag.pointerId !== e.pointerId) return;
+
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+
+    if (drag.axis === "none") {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dx) > Math.abs(dy) * 1.2) {
+        drag.axis = "x";
+        if (!drag.captured) {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          drag.captured = true;
+        }
+        setIsDragging(true);
+      } else {
+        drag.axis = "y";
+        drag.active = false;
+        return;
+      }
+    }
+
+    if (drag.axis !== "x") return;
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) return;
+
+    const damped = Math.max(-100, Math.min(100, dx * 0.45));
+    setDragX(damped);
+  };
+
+  const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag.active || drag.pointerId !== e.pointerId) return;
+
+    const dx = e.clientX - drag.startX;
+    const elapsed = Math.max(1, performance.now() - drag.startTime);
+    const velocity = dx / elapsed;
+    const wasHorizontal = drag.axis === "x";
+
+    if (drag.captured && e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+
+    drag.active = false;
+    drag.axis = "none";
+    drag.captured = false;
+    setIsDragging(false);
+    setDragX(0);
+
+    if (!wasHorizontal) return;
+
+    if (dx < -52 || velocity < -0.35) {
       handleNext();
-    } else if (distance < -45) {
+    } else if (dx > 52 || velocity > 0.35) {
       handlePrev();
     }
-    setTouchStart(null);
   };
 
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* ─── Main Certificate Card Deck ─── */}
-      <div className="relative">
+      <div className="relative overflow-x-clip">
         {/* Certificate Display Card */}
         <div 
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-          className="card-textured relative w-full rounded-2xl border border-black/12 dark:border-white/10 p-5 sm:p-8 dark:shadow-sm transition-all duration-300"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerEnd}
+          onPointerCancel={handlePointerEnd}
+          style={{
+            transform: dragX !== 0 ? `translateX(${dragX}px)` : undefined,
+            transition: isDragging ? "none" : "transform 320ms cubic-bezier(0.22, 1, 0.36, 1)",
+          }}
+          className={`card-textured relative w-full rounded-2xl border border-black/12 dark:border-white/10 p-5 sm:p-8 dark:shadow-sm touch-pan-y lg:touch-auto ${
+            isDragging ? "" : "mobile-spring"
+          }`}
         >
           {/* Subtle Watermark (hidden on mobile for cleanliness) */}
           <div className="hidden sm:block absolute top-0 right-0 p-6 pointer-events-none opacity-5 dark:opacity-10 text-(--ink)">
@@ -89,7 +176,7 @@ export function CertificatesDeck() {
                   type="button"
                   onClick={handlePrev}
                   aria-label="Previous certificate"
-                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-black/12 dark:border-white/10 bg-[#f3f4f7] dark:bg-white/6 hover:bg-[#e6e8ee] dark:hover:bg-white/12 text-(--ink) flex items-center justify-center transition-all cursor-pointer"
+                  className="w-10 h-10 lg:w-8 lg:h-8 rounded-full border border-black/12 dark:border-white/10 bg-[#f3f4f7] dark:bg-white/6 hover:bg-[#e6e8ee] dark:hover:bg-white/12 text-(--ink) flex items-center justify-center active:scale-95 transition-all cursor-pointer"
                 >
                   <ChevronLeft size={15} strokeWidth={2} />
                 </button>
@@ -100,7 +187,7 @@ export function CertificatesDeck() {
                   type="button"
                   onClick={handleNext}
                   aria-label="Next certificate"
-                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-black/12 dark:border-white/10 bg-[#f3f4f7] dark:bg-white/6 hover:bg-[#e6e8ee] dark:hover:bg-white/12 text-(--ink) flex items-center justify-center transition-all cursor-pointer"
+                  className="w-10 h-10 lg:w-8 lg:h-8 rounded-full border border-black/12 dark:border-white/10 bg-[#f3f4f7] dark:bg-white/6 hover:bg-[#e6e8ee] dark:hover:bg-white/12 text-(--ink) flex items-center justify-center active:scale-95 transition-all cursor-pointer"
                 >
                   <ChevronRight size={15} strokeWidth={2} />
                 </button>
@@ -129,7 +216,7 @@ export function CertificatesDeck() {
                     type="button"
                     onClick={() => handleCopyId(activeCert.credentialId!)}
                     title="Click to copy Credential ID"
-                    className="inline-flex items-center gap-1.5 text-[11.5px] font-mono text-(--ink-secondary) hover:text-(--ink) transition-colors cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--apple-blue)"
+                    className="inline-flex items-center gap-1.5 min-h-9 lg:min-h-0 text-[11.5px] font-mono text-(--ink-secondary) hover:text-(--ink) active:scale-95 transition-all cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--apple-blue)"
                   >
                     <span className="text-(--ink-tertiary)">ID:</span>
                     <span className="text-(--ink)">{activeCert.credentialId}</span>
@@ -147,7 +234,7 @@ export function CertificatesDeck() {
                 target="_blank"
                 rel="noopener noreferrer"
                 data-cursor-surface="invert"
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold text-white bg-black dark:bg-white dark:text-black hover:opacity-90 active:scale-95 transition-all shadow-xs w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--apple-blue)"
+                className="inline-flex items-center justify-center gap-1.5 min-h-11 lg:min-h-0 px-3 py-1.5 rounded-lg text-[12px] font-semibold text-white bg-black dark:bg-white dark:text-black hover:opacity-90 active:scale-[0.97] transition-all shadow-xs w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--apple-blue)"
               >
                 <span>Verify Credential</span>
                 <ExternalLink size={13} />

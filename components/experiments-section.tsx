@@ -151,7 +151,7 @@ function ExperimentCard({ experiment }: { experiment: Experiment }) {
     <>
       <article className="card-textured rounded-2xl border border-black/12 dark:border-white/10 overflow-hidden dark:shadow-sm">
         {/* Top Telemetry Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-black/10 dark:border-white/8">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 sm:px-5 py-3.5 border-b border-black/10 dark:border-white/8">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="font-mono text-[10.5px] uppercase tracking-wider text-(--ink-tertiary) shrink-0">
               {experiment.indexLabel}
@@ -249,7 +249,7 @@ function ExperimentCard({ experiment }: { experiment: Experiment }) {
               type="button"
               onClick={handleOpenTheater}
               data-sound-silent
-              className="apple-button-secondary gap-1.5 min-h-11 sm:min-h-9 shrink-0 whitespace-nowrap"
+              className="apple-button-secondary gap-1.5 min-h-11 lg:min-h-9 w-full sm:w-auto shrink-0 whitespace-nowrap"
             >
               <Maximize2 size={13} aria-hidden="true" />
               <span>Theater View</span>

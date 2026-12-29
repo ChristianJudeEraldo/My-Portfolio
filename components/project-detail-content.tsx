@@ -26,7 +26,7 @@ export function ProjectDetailContent({ project }: ProjectDetailContentProps) {
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="apple-button-primary gap-1.5 text-[12px] py-1.5 px-3.5"
+              className="apple-button-primary gap-1.5 min-h-11 lg:min-h-9 text-[12px] py-1.5 px-3.5"
             >
               <span>Visit Live</span>
               <ExternalLink size={13} />

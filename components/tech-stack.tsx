@@ -418,55 +418,187 @@ function TechChip({ tech }: { tech: TechItem }) {
   );
 }
 
+// ─── Mobile & Tablet Segmented Tabs (< 1024px) ───
+
+type TechTabId = "core" | "frontend" | "backend" | "tools";
+
+const TECH_TABS: { id: TechTabId; label: string; items: TechItem[] }[] = [
+  { id: "core", label: "Core", items: FEATURED },
+  {
+    id: "frontend",
+    label: "Frontend",
+    items: TECH_STACK.filter((t) => t.category === "frontend" && !FEATURED_IDS.includes(t.id)),
+  },
+  {
+    id: "backend",
+    label: "Backend",
+    items: TECH_STACK.filter((t) => t.category === "backend" && !FEATURED_IDS.includes(t.id)),
+  },
+  {
+    id: "tools",
+    label: "Tools",
+    items: TECH_STACK.filter((t) => t.category === "tools"),
+  },
+];
+
 // ─── Section ───
 
 export function TechStackSection() {
   const [ref, inView] = useInView<HTMLDivElement>();
+  const [activeTab, setActiveTab] = useState<TechTabId>("core");
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const activeTabIndex = Math.max(
+    0,
+    TECH_TABS.findIndex((t) => t.id === activeTab)
+  );
+  const currentTab = TECH_TABS[activeTabIndex];
+
+  const handleTabKeyDown = (e: React.KeyboardEvent, idx: number) => {
+    let nextIdx: number | null = null;
+    if (e.key === "ArrowRight") {
+      nextIdx = (idx + 1) % TECH_TABS.length;
+    } else if (e.key === "ArrowLeft") {
+      nextIdx = (idx - 1 + TECH_TABS.length) % TECH_TABS.length;
+    } else if (e.key === "Home") {
+      nextIdx = 0;
+    } else if (e.key === "End") {
+      nextIdx = TECH_TABS.length - 1;
+    }
+    if (nextIdx !== null) {
+      e.preventDefault();
+      setActiveTab(TECH_TABS[nextIdx].id);
+      tabRefs.current[nextIdx]?.focus();
+    }
+  };
 
   return (
     <div ref={ref} className="w-full">
       {/* ─── Section Header ─── */}
       <h2 className="bryl-label mb-4">Tech Stack</h2>
 
-      {/* ─── Core Stack: Feature Cards ─── */}
-      <div
-        role="group"
-        aria-label="Core technologies"
-        tabIndex={0}
-        className="mb-3 flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain rounded-xl pb-1 outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-(--ink)/40 [&::-webkit-scrollbar]:hidden sm:mb-4 sm:grid sm:snap-none sm:grid-cols-3 sm:gap-2.5 sm:overflow-visible sm:pb-0"
-      >
-        {FEATURED.map((tech, i) => (
-          <Reveal
-            key={tech.id}
-            show={inView}
-            index={i}
-            className="w-64 shrink-0 snap-start sm:w-auto sm:shrink"
-          >
-            <FeatureCard tech={tech} />
-          </Reveal>
-        ))}
+      {/* ─── Mobile & Tablet View (< 1024px): Tactile Segmented Control ─── */}
+      <div className="lg:hidden">
+        <div
+          role="tablist"
+          aria-label="Technology categories"
+          className="relative grid grid-cols-4 rounded-[14px] border border-black/10 dark:border-white/8 bg-black/4.5 dark:bg-white/5 p-1 mb-3.5"
+        >
+          <span
+            aria-hidden="true"
+            className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/4)] rounded-[10px] bg-white dark:bg-[#2c2c2e] shadow-[0_1px_3px_rgba(15,23,42,0.10)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)] transition-transform duration-300 mobile-spring pointer-events-none"
+            style={{ transform: `translateX(${activeTabIndex * 100}%)` }}
+          />
+          {TECH_TABS.map((tab, idx) => {
+            const isSelected = tab.id === activeTab;
+            return (
+              <button
+                key={tab.id}
+                ref={(el) => {
+                  tabRefs.current[idx] = el;
+                }}
+                id={`tech-tab-${tab.id}`}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                aria-controls={`tech-panel-${tab.id}`}
+                tabIndex={isSelected ? 0 : -1}
+                onClick={() => setActiveTab(tab.id)}
+                onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                className={`relative z-10 min-h-9.5 rounded-[10px] px-2 text-[12px] sm:text-[13px] font-medium transition-all active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--apple-blue) ${
+                  isSelected
+                    ? "text-(--ink) font-semibold"
+                    : "text-(--ink-secondary) hover:text-(--ink)"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div
+          id={`tech-panel-${currentTab.id}`}
+          role="tabpanel"
+          aria-labelledby={`tech-tab-${currentTab.id}`}
+          key={currentTab.id}
+          className={`grid gap-2.5 ${
+            currentTab.id === "core"
+              ? "grid-cols-1 sm:grid-cols-3"
+              : "grid-cols-2 sm:grid-cols-3"
+          }`}
+        >
+          {currentTab.items.map((tech, idx) => {
+            const Icon = tech.icon;
+            return (
+              <Reveal key={tech.id} show={true} index={idx}>
+                <article
+                  style={brandStyle(tech.id)}
+                  className="card-textured h-full rounded-xl border border-black/12 dark:border-white/10 p-3 flex items-center gap-3 active:scale-[0.97] transition-transform"
+                >
+                  <span
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-black/10 dark:border-white/10 bg-[#f2f3f7] dark:bg-white/6"
+                    style={{ color: "var(--brand)" }}
+                  >
+                    <Icon className="h-4.5 w-4.5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-[13.5px] font-medium leading-tight text-(--ink) truncate">
+                      {tech.name}
+                    </h3>
+                    <p className="mt-0.5 text-[11.5px] leading-snug text-(--ink-secondary) line-clamp-2">
+                      {tech.role}
+                    </p>
+                  </div>
+                </article>
+              </Reveal>
+            );
+          })}
+        </div>
       </div>
 
-      {/* ─── Supporting Stack: Categorized Chips ─── */}
-      <div className="divide-y divide-black/12 border-y border-black/12 dark:divide-zinc-800/60 dark:border-zinc-800/60">
-        {CATEGORIES.map((cat) => (
-          <div
-            key={cat.id}
-            className="grid grid-cols-1 items-start gap-2.5 py-3.5 sm:grid-cols-4 sm:gap-3 sm:py-4"
-          >
-            <span className="select-none text-[11px] font-semibold uppercase tracking-wider text-(--ink-secondary) sm:col-span-1 sm:pt-1.5 sm:text-xs sm:font-medium">
-              {cat.label}
-            </span>
+      {/* ─── Desktop View (>= 1024px): Original Spotlight Cards & Categorized Chips ─── */}
+      <div className="hidden lg:block">
+        {/* ─── Core Stack: Feature Cards ─── */}
+        <div
+          role="group"
+          aria-label="Core technologies"
+          tabIndex={0}
+          className="mb-3 flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain rounded-xl pb-1 outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-(--ink)/40 [&::-webkit-scrollbar]:hidden sm:mb-4 sm:grid sm:snap-none sm:grid-cols-3 sm:gap-2.5 sm:overflow-visible sm:pb-0"
+        >
+          {FEATURED.map((tech, i) => (
+            <Reveal
+              key={tech.id}
+              show={inView}
+              index={i}
+              className="w-64 shrink-0 snap-start sm:w-auto sm:shrink"
+            >
+              <FeatureCard tech={tech} />
+            </Reveal>
+          ))}
+        </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 sm:col-span-3 sm:gap-2">
-              {cat.items.map((tech, i) => (
-                <Reveal key={tech.id} show={inView} index={cat.startIndex + i}>
-                  <TechChip tech={tech} />
-                </Reveal>
-              ))}
+        {/* ─── Supporting Stack: Categorized Chips ─── */}
+        <div className="divide-y divide-black/12 border-y border-black/12 dark:divide-zinc-800/60 dark:border-zinc-800/60">
+          {CATEGORIES.map((cat) => (
+            <div
+              key={cat.id}
+              className="grid grid-cols-1 items-start gap-2.5 py-3.5 sm:grid-cols-4 sm:gap-3 sm:py-4"
+            >
+              <span className="select-none text-[11px] font-semibold uppercase tracking-wider text-(--ink-secondary) sm:col-span-1 sm:pt-1.5 sm:text-xs sm:font-medium">
+                {cat.label}
+              </span>
+
+              <div className="flex flex-wrap items-center gap-1.5 sm:col-span-3 sm:gap-2">
+                {cat.items.map((tech, i) => (
+                  <Reveal key={tech.id} show={inView} index={cat.startIndex + i}>
+                    <TechChip tech={tech} />
+                  </Reveal>
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );

@@ -98,7 +98,7 @@ export function ProjectRow({ project }: ProjectRowProps) {
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="apple-button-primary px-2.5! sm:px-3.5! py-2! sm:py-1.5! text-[12px]! sm:text-[13px]! h-auto! min-h-9.5 justify-center flex-1 sm:flex-initial text-center whitespace-nowrap gap-1 sm:gap-1.5"
+                className="apple-button-primary px-2.5! sm:px-3.5! py-2! sm:py-1.5! text-[12px]! sm:text-[13px]! h-auto! min-h-11 lg:min-h-9.5 justify-center flex-1 sm:flex-initial text-center whitespace-nowrap gap-1 sm:gap-1.5"
               >
                 <span className="sm:hidden">Live Demo</span>
                 <span className="hidden sm:inline">Live System Demo</span>
@@ -108,7 +108,7 @@ export function ProjectRow({ project }: ProjectRowProps) {
 
             <Link
               href={`/projects/${project.slug}`}
-              className="apple-button-secondary px-2.5! sm:px-3.5! py-2! sm:py-1.5! text-[12px]! sm:text-[13px]! h-auto! min-h-9.5 justify-center flex-1 sm:flex-initial text-center whitespace-nowrap gap-1 sm:gap-1.5"
+              className="apple-button-secondary px-2.5! sm:px-3.5! py-2! sm:py-1.5! text-[12px]! sm:text-[13px]! h-auto! min-h-11 lg:min-h-9.5 justify-center flex-1 sm:flex-initial text-center whitespace-nowrap gap-1 sm:gap-1.5"
             >
               <span className="min-[380px]:inline hidden">Architecture & Details</span>
               <span className="min-[380px]:hidden inline">Architecture</span>

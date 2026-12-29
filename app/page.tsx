@@ -18,15 +18,52 @@ import { Toaster } from "sonner";
 
 export default function Home() {
   return (
-    <div className="space-y-10 sm:space-y-14 pb-14 sm:pb-20">
+    <div className="space-y-10 sm:space-y-14 pb-6 lg:pb-20">
       <Toaster position="bottom-right" theme="system" />
       
       {/* ─── SECTION 01: INTRODUCTION & HERO ─── */}
       <section id="intro" className="scroll-mt-6 pt-3 sm:pt-6 pb-2">
-        <div className="flex flex-col-reverse sm:flex-row gap-5 sm:gap-8 md:gap-10 items-start justify-between">
+        <div className="flex flex-col lg:flex-row gap-5 lg:gap-10 items-start justify-between">
           <div className="space-y-4 sm:space-y-5 flex-1 min-w-0">
+            {/* Compact Mobile & Tablet Identity Header (< 1024px) */}
+            <div className="flex items-center gap-3.5 lg:hidden">
+              <div className="w-16 h-16 md:w-20 md:h-20 shrink-0 rounded-2xl border border-black/14 dark:border-white/12 overflow-hidden relative shadow-xs p-0.5 bg-white dark:bg-white/8">
+                <div className="relative w-full h-full rounded-[13px] overflow-hidden">
+                  <Image
+                    src="/newprofile1.jpg"
+                    alt="Christian Jude Profile - Light"
+                    fill
+                    sizes="80px"
+                    className="object-cover object-top dark:opacity-0 transition-opacity duration-500"
+                    loading="eager"
+                    fetchPriority="high"
+                  />
+                  <Image
+                    src="/newprofile2.jpg"
+                    alt="Christian Jude Profile - Dark"
+                    fill
+                    sizes="80px"
+                    className="object-cover object-top opacity-0 dark:opacity-100 transition-opacity duration-500"
+                    loading="eager"
+                    fetchPriority="high"
+                  />
+                </div>
+              </div>
+              <div className="min-w-0">
+                <p className="text-[15px] md:text-[16px] font-semibold tracking-tight text-(--ink) leading-tight truncate">
+                  Christian Jude Eraldo
+                </p>
+                <p className="mt-1 inline-flex items-center gap-1.5 text-[12px] md:text-[13px] font-medium text-(--ink-secondary)">
+                  <span
+                    className="h-2 w-2 rounded-full bg-(--apple-green) animate-pulse-slow shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>Computer Engineer</span>
+                </p>
+              </div>
+            </div>
     
-            <h1 className="font-sans text-2xl sm:text-4xl md:text-5xl font-semibold text-(--ink) leading-[1.18] sm:leading-[1.12]">
+            <h1 className="font-sans text-[26px] sm:text-4xl md:text-5xl font-semibold text-(--ink) leading-[1.16] sm:leading-[1.12]">
               Hi, I’m Jude. I build modern full-stack web apps and{" "}
               <em className="type-accent">intelligent</em> workflow automations.
             </h1>
@@ -38,7 +75,7 @@ export default function Home() {
             <div className="flex flex-row items-center gap-2.5 pt-1 sm:pt-2 w-full sm:w-auto">
               <a
                 href="#projects"
-                className="apple-button-primary cursor-pointer text-[13px] py-2.5 px-4 justify-center text-center flex-1 sm:flex-initial min-h-11 sm:min-h-0 whitespace-nowrap"
+                className="apple-button-primary cursor-pointer text-[13px] py-2.5 px-4 justify-center text-center flex-1 sm:flex-initial min-h-11 lg:min-h-0 active:scale-[0.97] whitespace-nowrap"
               >
                 Explore Work ↓
               </a>
@@ -47,7 +84,7 @@ export default function Home() {
                 href="/resume.pdf" 
                 target="_blank" 
                 rel="noopener noreferrer" 
-                className="apple-button-secondary gap-1.5 text-[13px] py-2.5 px-4 justify-center text-center flex-1 sm:flex-initial min-h-11 sm:min-h-0 whitespace-nowrap"
+                className="apple-button-secondary gap-1.5 text-[13px] py-2.5 px-4 justify-center text-center flex-1 sm:flex-initial min-h-11 lg:min-h-0 active:scale-[0.97] whitespace-nowrap"
               >
                 <span>Resume</span>
                 <ArrowUpRight size={13} />
@@ -55,14 +92,14 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Apple Squircle Profile Image Container */}
-          <div className="w-20 h-20 sm:w-28 sm:h-28 md:w-36 md:h-36 shrink-0 rounded-2xl md:rounded-[28px] border border-black/14 dark:border-white/12 overflow-hidden relative transition-all duration-300 shadow-xs sm:shadow-md p-1 bg-white dark:bg-white/8 self-start">
-            <div className="relative w-full h-full rounded-[14px] md:rounded-[20px] overflow-hidden">
+          {/* Apple Squircle Profile Image Container (Desktop >= 1024px) */}
+          <div className="hidden lg:block w-36 h-36 shrink-0 rounded-[28px] border border-black/14 dark:border-white/12 overflow-hidden relative transition-all duration-300 shadow-md p-1 bg-white dark:bg-white/8 self-start">
+            <div className="relative w-full h-full rounded-[20px] overflow-hidden">
               <Image 
                 src="/newprofile1.jpg" 
                 alt="Christian Jude Profile - Light" 
                 fill 
-                sizes="(max-width: 640px) 80px, 144px"
+                sizes="144px"
                 className="object-cover object-top dark:opacity-0 transition-opacity duration-500"
                 loading="eager"
                 fetchPriority="high"
@@ -71,7 +108,7 @@ export default function Home() {
                 src="/newprofile2.jpg" 
                 alt="Christian Jude Profile - Dark" 
                 fill 
-                sizes="(max-width: 640px) 80px, 144px"
+                sizes="144px"
                 className="object-cover object-top opacity-0 dark:opacity-100 transition-opacity duration-500"
                 loading="eager"
                 fetchPriority="high"
@@ -110,7 +147,7 @@ export default function Home() {
             </div>
 
             <div className="pt-4 border-t border-black/10 dark:border-white/8 space-y-3">
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-1.5">
                 <div className="flex items-center gap-2.5 text-(--ink)">
                   <div className="text-(--ink-secondary)">
                     <Code size={16} strokeWidth={2} />
@@ -124,7 +161,7 @@ export default function Home() {
               
               <div className="bryl-hairline opacity-50" />
 
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-1.5">
                 <div className="flex items-center gap-2.5 text-(--ink)">
                   <div className="text-(--ink-secondary)">
                     <Database size={16} strokeWidth={2} />
@@ -225,7 +262,7 @@ export default function Home() {
                   href="https://www.linkedin.com/in/christian-jude-eraldo-012718251/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center justify-between gap-3 px-2.5 py-3 first:rounded-t-xl transition-colors hover:bg-black/[0.035] dark:hover:bg-white/3"
+                  className="group flex items-center justify-between gap-3 min-h-11 lg:min-h-0 px-2.5 py-3 first:rounded-t-xl transition-all active:scale-[0.99] lg:active:scale-100 hover:bg-black/[0.035] dark:hover:bg-white/3"
                 >
                   <div className="flex items-center gap-3 text-(--ink)">
                     <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-(--apple-blue)/10 text-(--apple-blue)">
@@ -243,7 +280,7 @@ export default function Home() {
                   href="https://github.com/ChristianJudeEraldo"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center justify-between gap-3 px-2.5 py-3 transition-colors hover:bg-black/[0.035] dark:hover:bg-white/3"
+                  className="group flex items-center justify-between gap-3 min-h-11 lg:min-h-0 px-2.5 py-3 transition-all active:scale-[0.99] lg:active:scale-100 hover:bg-black/[0.035] dark:hover:bg-white/3"
                 >
                   <div className="flex items-center gap-3 text-(--ink)">
                     <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-(--apple-blue)/10 text-(--apple-blue)">
@@ -257,7 +294,7 @@ export default function Home() {
                   </span>
                 </a>
 
-                <div className="flex items-center justify-between gap-3 px-2.5 py-3">
+                <div className="flex items-center justify-between gap-3 min-h-11 lg:min-h-0 px-2.5 py-3">
                   <div className="flex items-center gap-3 text-(--ink)">
                     <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                       <MapPin size={15} strokeWidth={2} />
